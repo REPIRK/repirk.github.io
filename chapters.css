@@ -138,3 +138,7 @@
 #contact>div:focus-within{opacity:1!important}
 #freeze{opacity:.66}
 #freeze:hover,#freeze:focus-visible{opacity:1}
+#home,header,.painting,#foam,html.drawing-light *{-webkit-user-select:none;user-select:none}
+#home.ready-to-draw,html.drawing-light *{cursor:crosshair}
+#sparkTarget{position:absolute;left:55%;top:44.5%;width:max(108px,21.8vmin);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;cursor:crosshair}
+@media(max-width:760px){#sparkTarget{left:50%;top:49%}}

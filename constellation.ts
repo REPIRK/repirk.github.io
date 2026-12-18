@@ -118,9 +118,9 @@ export class Memory{
  private take(p:Point){
   this.origin=V(p.x/innerHeight,p.y/innerHeight)
   this.share=this.now;this.available=true;this.offering=false
+  this.home.classList.add('ready-to-draw')
   touch(2*p.x/innerWidth-1)
  }
- private lastMove=-1
  private end=-1
  private show=0
  private mode=-1
@@ -137,6 +137,10 @@ export class Memory{
  private spark=0
  private pool=0
  private available=false
+ private home=node('home')
+ private sparkTarget=node('sparkTarget')
+ private stroke:number|null=null
+ private raised=-1
  private visible=false
  private lookBack=0
  private tail=0
@@ -160,39 +164,79 @@ export class Memory{
    }catch{this.save.textContent='Storage unavailable'}
   }
   this.updateSave()
-  // A passing pointer never takes the light. Wait for a pause or a direct touch.
-  const approach=(e:PointerEvent)=>{
-   if(!this.offering||!e.isPrimary||scrollY>4||document.hidden)return
-   if((e.target as Element)?.closest?.('a,button,aside,nav,input,dialog'))return
-   const p=V(e.clientX,e.clientY)
-   const radius=Math.max(54,size()*.109)
-   this.approached=distance(p,this.anchor)<radius
-   if(!this.approached)this.near=0
-   else if(e.type==='pointerdown'&&e.button===0)this.take(p)
-  }
-  addEventListener('pointerdown',approach)
-  addEventListener('pointermove',approach)
-  let finger=-1
-  addEventListener('pointermove',e=>{
-   if(!this.available||document.hidden||!e.isPrimary||scrollY>4||e.pointerType==='touch'&&Math.abs(e.movementY)>28)return
-   if((e.target as Element)?.closest?.('a,button,aside,nav,input,dialog'))return
-   const p=V(e.clientX/innerHeight,e.clientY/innerHeight)
-   const prev=this.raw.at(-1)
-   const d=distance(p,prev||this.origin)
-   if(d<.003||this.raw.length>=512)return
-   const lift=!prev||d>.22||this.now-this.lastMove>.52||finger!==e.pointerId
-   finger=e.pointerId
-   if(!lift)this.travel+=d
-   this.raw.push({...p,t:Math.max(this.now-this.share,(prev?.t??0)+.001),lift})
-   this.lastMove=this.now
+  // Proximity offers the light. Only a press on the scene can put ink down.
+  const withinReach=(e:PointerEvent)=>distance(V(e.clientX,e.clientY),this.anchor)<Math.max(54,size()*.109)
+  const onScene=(e:PointerEvent)=>e.target===this.home||e.target===this.sparkTarget
+  this.home.addEventListener('pointerdown',e=>{
+   if(!onScene(e)||!e.isPrimary||e.button!==0||this.stroke!==null||scrollY>4||document.hidden)return
+   if(this.offering&&withinReach(e))this.take(V(e.clientX,e.clientY))
+   if(!this.available)return
+   e.preventDefault()
+   this.stroke=e.pointerId
+   this.home.setPointerCapture(e.pointerId)
+   document.documentElement.classList.add('drawing-light')
+   this.sample(e,true)
   })
+  addEventListener('pointermove',e=>{
+   if(this.offering&&e.isPrimary){
+    this.approached=onScene(e)&&withinReach(e)&&e.buttons===0
+    if(!this.approached)this.near=0
+   }
+   if(e.pointerId!==this.stroke)return
+   if(!(e.buttons&1)||document.hidden||scrollY>4||e.clientX<0||e.clientX>=innerWidth||e.clientY<0||e.clientY>=innerHeight){
+    this.collect();return
+   }
+   this.sample(e,false)
+  })
+  addEventListener('pointerup',e=>{
+   if(e.pointerId!==this.stroke)return
+   if(e.clientX>=0&&e.clientX<innerWidth&&e.clientY>=0&&e.clientY<innerHeight)this.sample(e,false)
+   this.lift()
+  })
+  const stop=()=>{
+   this.near=0;this.approached=false
+   if(this.available)this.collect()
+  }
+  const interrupted=(e:PointerEvent)=>{if(e.pointerId===this.stroke)stop()}
+  this.home.addEventListener('lostpointercapture',interrupted)
+  addEventListener('pointercancel',interrupted)
+  document.documentElement.addEventListener('pointerleave',interrupted)
+  addEventListener('blur',stop)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+  addEventListener('keydown',e=>{if(e.key==='Escape')stop()})
+ }
+ private sample(e:PointerEvent,lift:boolean){
+  const p=V(e.clientX/innerHeight,e.clientY/innerHeight)
+  const prev=this.raw.at(-1)
+  const d=prev?distance(p,prev):0
+  if(!lift&&d<.003)return
+  if(this.raw.length>=512){
+   // Keep stroke boundaries and the latest point as long paths are simplified.
+   this.raw=this.raw.filter((q,i,list)=>q.lift||list[i+1]?.lift||i%2===0||i===list.length-1)
+   if(this.raw.length>=512){this.collect();return}
+  }
+  if(!lift)this.travel+=d
+  this.raw.push({...p,t:Math.max(this.now-this.share,(prev?.t??0)+.001),lift})
+ }
+ private lift(){
+  const id=this.stroke
+  if(id===null)return
+  this.stroke=null
+  this.raised=this.now
+  document.documentElement.classList.remove('drawing-light')
+  if(this.home.hasPointerCapture(id))this.home.releasePointerCapture(id)
+ }
+ private disarm(){
+  this.lift()
+  this.available=false
+  this.home.classList.remove('ready-to-draw')
  }
  private updateSave(){
   this.save.hidden=!this.saved.length&&!this.record.length
   this.save.textContent=this.saved.length?'Forget saved constellation':'Keep my constellation on this device'
  }
  private collect(){
-  this.available=false;this.end=this.now
+  this.disarm();this.end=this.now
   if(this.raw.length>=6&&this.travel>.137*size()/innerHeight){
    const start=this.raw[0].t
    this.record=normalize(this.raw).map(p=>({...p,t:p.t-start}))
@@ -200,8 +244,9 @@ export class Memory{
   }
  }
  reset(){
+  this.disarm()
   this.record=[];this.path=[];this.raw=[];this.stage=0;this.share=this.end=-1
-  this.available=this.offering=this.approached=false;this.near=0;this.travel=0;this.lastMove=-1;this.idle=0;this.lookBack=0
+  this.available=this.offering=this.approached=false;this.near=0;this.travel=0;this.raised=-1;this.idle=0;this.lookBack=0
   this.updateSave()
  }
  begin(msg:string){
@@ -224,10 +269,16 @@ export class Memory{
   if(!open&&this.available)this.collect()
   if(!home&&this.end<0)this.end=this.now
   if(open&&s>6.94&&this.end<0)this.stage+=dt
+  if(this.available){
+   const expired=this.now-this.share>12
+   const lifted=this.stroke===null&&this.raised>=0
+   if(expired||(lifted&&this.now-this.raised>.96)||(!this.raw.length&&this.now-this.share>3.6))this.collect()
+  }
   const a=this.stage,age=this.end<0?0:this.now-this.end
   this.pool=gate(.14,1.76,age)
   this.tail=1-gate(1.27,2.24,age)
   this.lookBack=this.saved.length?gate(1.18,2.65,s)*(1-gate(3.03,3.77,s)):0
+  this.sparkTarget.hidden=!(open&&a>=3.95&&this.end<0)
   if(home&&!still){
    const fade=1-gate(.01,.24,h)
    const active=pointer.x!==4&&open&&Math.abs(pointer.y)<.405
@@ -243,7 +294,7 @@ export class Memory{
     this.extent=Math.min(size()*.205,H*.192)*(1-.67*offer)
     const point=place(locate(star,gate(.4,2.57,a)).at,this.starPos,this.extent)
     const tip=this.raw.at(-1)
-    const target=active?V(W*.5+pointer.x*H,(.5-pointer.y)*H):tip?V(tip.x*H,tip.y*H):V(W*.53,H*(m?.538:.49))
+    const target=this.available&&tip?V(tip.x*H,tip.y*H):active?V(W*.5+pointer.x*H,(.5-pointer.y)*H):tip?V(tip.x*H,tip.y*H):V(W*.53,H*(m?.538:.49))
     this.anchor=V(W*(m?.5:.55),H*(m?.49:.445)+size()*.011*Math.sin(2.08*a))
     this.offering=a>=3.95&&this.share<0&&this.end<0&&open
     const radius=Math.max(54,size()*.109)
@@ -258,10 +309,6 @@ export class Memory{
     }
     const pull=this.share>=0?1:close*(.24+.76*gate(0,.36,this.near))
     this.nib=blend(point,blend(this.anchor,target,pull),offer)
-    if(this.available){
-     const wait=this.now-this.share
-     if(wait>12||(!this.raw.length&&wait>3.6)||(this.raw.length&&this.now-this.lastMove>1.42))this.collect()
-    }
     const release=this.share<0?0:gate(.08,.84,this.now-this.share)
     if(this.end>=0){
      const last=this.raw.at(-1)||this.origin
@@ -271,6 +318,7 @@ export class Memory{
     if(release<.77&&this.end<0)this.arm=this.aim
     else if(this.end>=0&&age<1.4)this.arm=this.aim
     this.spark=gate(.12,.57,a)*(1-this.pool)*fade*(this.offering?.79+.21*Math.sin(a*4.3):1)
+    if(this.available&&this.stroke===null&&tip)this.spark*=.35
     this.joy=gate(.62,1.54,age)*(1-gate(1.54,2.65,age))
    }else if(this.end>=0&&open&&(!active||resting)){
     this.idle+=dt

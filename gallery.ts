@@ -181,10 +181,13 @@ export function mountGallery(host:HTMLElement){
  }
  pad.onpointerdown=e=>{
   if(!gl)return
-  pad.setPointerCapture(e.pointerId);tap()
+  if(!e.isPrimary||e.button!==0)return
+  e.preventDefault();pad.setPointerCapture(e.pointerId);tap()
   if(idx===2){drag=puzzle==='draw';draw=[];host.onpointermove!(e);if(drag)append()}
  }
  pad.onpointerup=finish;pad.onpointercancel=finish
+ pad.onlostpointercapture=()=>{if(drag)finish()}
+ addEventListener('blur',()=>{if(drag)finish()})
  pad.onkeydown=e=>{
   if(!gl)return
   if(e.key===' '||e.key==='Enter'){e.preventDefault();tap();if(idx===2)finish()}
