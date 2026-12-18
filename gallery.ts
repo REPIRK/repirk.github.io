@@ -113,6 +113,50 @@ function room(group:T.Group,soft:T.Texture,visitor:T.Group,kind:number){
  }
 }
 
+// A single current runs through the three exhibits, behind the interactive geometry.
+// Its coordinates are projected separately so the camera can dolly without moving a hit target.
+function current(){
+ const points=new Float32Array(10500*3)
+ for(let i=0;i<points.length;i+=3){
+  points[i]=(i*.618033989)%1
+  points[i+1]=((i+77)*.69155843)%1
+  points[i+2]=(i*1.1278299)%1
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(points,3))
+ const uniforms={time:{value:0},portrait:{value:0},ratio:{value:1},fade:{value:1},shift:{value:0},focus:{value:-2}}
+ const stream=new T.Points(geo,new T.ShaderMaterial({
+  uniforms,transparent:true,blending:T.AdditiveBlending,depthTest:false,depthWrite:false,
+  vertexShader:`
+   uniform float time,portrait,ratio,fade,shift,focus;
+   varying vec3 light;
+   void main(){
+    float v=position.y,w=position.z;
+    float u=fract(position.x+time*(.019+.023*floor(3.*v)/3.));
+    float x=(u-.5)*1.23;
+    float k=x*10.37;
+    float b=sin(k+.28*sin(time*.39));
+    float z=sin(k*2.+time*.43+v*6.283);
+    float width=.018+.086*pow(abs(cos(k)),4.);
+    float filament=sin(k*1.4+floor(v*7.)*4.72+time*.42);
+    float drift=width*(filament*.58+(w-.5)*.55+.16*z)+shift*.16*z;
+    float curve=b*(.105+.008*sin(time*.64))+drift;
+    vec2 screen=mix(vec2(x,.067+curve),vec2(-.258-curve*.76,-x*.819-.023),portrait);
+    float lamp=exp(-abs(x-focus)*11.);
+    float lightwave=pow(.5+.5*cos(k-time*1.12),4.);
+    vec3 hue=mix(vec3(.265,.622,1.),vec3(1.,.59,.235),.8*exp(-abs(x)*8.)+.21*lightwave);
+    light=hue*fade*(.15+.53*lightwave+.43*lamp)*(.29+.88*w*w)*smoothstep(.0,.13,min(u,1.-u));
+    gl_PointSize=ratio*mix(1.35,5.5,pow(w,9.));
+    gl_Position=vec4(2.*screen,.78,1.);
+   }`,
+  fragmentShader:`varying vec3 light;
+   void main(){vec2 d=gl_PointCoord*2.-1.;gl_FragColor=vec4(light,exp(-3.3*dot(d,d)));}`
+ }))
+ stream.frustumCulled=false
+ stream.renderOrder=-5
+ return {stream,uniforms}
+}
+
 export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift:boolean,t:number}[]){
  host.innerHTML=`<canvas aria-hidden="true"></canvas>
  <small class="studio">04 &nbsp; / &nbsp; Workshop</small>
@@ -188,6 +232,8 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   b.onclick=()=>select(i)
   b.onpointerenter=()=>hot=i
   b.onpointerleave=()=>hot=-1
+  b.onfocus=()=>{if(b.matches(':focus-visible'))hot=i}
+  b.onblur=()=>hot=-1
  })
  $('.collapse').onclick=e=>{select(-1);if(e.detail>0)options.forEach(b=>b.blur())}
  $('.keys button:first-child').onclick=()=>select((idx+2)%3)
@@ -302,6 +348,14 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   const p=new T.Points(haloGeo,new T.PointsMaterial({size:.029,map:soft,transparent:true,depthWrite:false,color:i===1?0xffdb93:0x88ccff,opacity:.35}))
   g.add(p);return p
  })
+ const {stream,uniforms}=current()
+ scene.add(stream)
+ const lamps=groups.map((g,i)=>{
+  const tint=[0x3e8bd5,0xeb9b50,0x7998fa][i]
+  const glass=new T.Sprite(new T.SpriteMaterial({map:soft,color:tint,transparent:true,blending:T.AdditiveBlending,depthWrite:false}))
+  glass.scale.setScalar(5.8);glass.position.z=-.91;glass.renderOrder=-4;g.add(glass)
+  return glass
+ })
  let last=0,t=0,w=0,h=0,assembly=0
  function animate(now:number){
   if(!visible)return
@@ -317,6 +371,12 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   const sy=16*Math.tan(17*Math.PI/180),sx=sy*w/h
   const small=Math.min(sx*(mobile?.129:.099),sy*(mobile?.083:.145))
   const big=Math.min(sx*(mobile?.32:.196),sy*(mobile?.173:.248))
+  const approach=still?0:T.MathUtils.clamp(host.getBoundingClientRect().top/h,-1,1)*(1-zoom)
+  const parallax=still||idx===2?0:1-zoom
+  uniforms.time.value=t;uniforms.portrait.value=+mobile;uniforms.ratio.value=renderer.getPixelRatio()
+  uniforms.fade.value=1-zoom;uniforms.shift.value=approach
+  uniforms.focus.value=(hot<0?-5:hot-1)*.303
+  stream.visible=zoom<.995
   groups.forEach((g,i)=>{
    const active=idx===i
    const a=active?zoom:0
@@ -325,6 +385,14 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
    g.scale.setScalar(smooth(g.scale.x,Math.max(.0001,r),still?4:dt))
    g.position.x=tx+(sx*(mobile?0:.207)-tx)*a
    g.position.y=ty+((mobile?.202:.027)*sy-ty)*a+Math.sin(t*.94+i)*.032
+   const selected=idx<0&&hot===i
+   const push=approach*(1.12+.7*Math.cos(i*2.2))
+   g.position.z=smooth(g.position.z,parallax*(selected?.41:0)-push,still?4:dt)
+   if(idx===2)g.position.z=0
+   g.rotation.y=parallax*(px*.119+.04*Math.sin(.76*t+i*1.4))+push*.61
+   g.rotation.x=parallax*py*.095-push*.16
+   g.rotation.z=push*.108
+   lamps[i].material.opacity=smooth(lamps[i].material.opacity,selected?.52:idx<0?.28:.15,still?4:dt)
    g.visible=g.scale.x>.009
    halos[i].rotation.set(.36,Math.sin(.24*t+i)*.32,.08*t)
   })
@@ -333,7 +401,8 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
    const n=(i+flip)%5-2
    const scatter=idx===0?1-T.MathUtils.smoothstep(assembly,.15+i*.098,1.01+i*.107):0
    p.rotation.x=-.91-py*.29+.48*scatter;p.rotation.z=.37+px*.47+.04*n+scatter*(i-2)*.59
-   p.position.lerp(pageTarget.set(n*(.067+px*.07)+scatter*1.42*Math.cos(i*2.4),n*(.263+.068*py)+scatter*1.16*Math.sin(i*2.4),n*.064-.31*scatter),f)
+   const fan=idx<0&&hot===0&&!still?.128:0
+   p.position.lerp(pageTarget.set(n*(.067+px*.07+fan)+scatter*1.42*Math.cos(i*2.4),n*(.263+.068*py)+scatter*1.16*Math.sin(i*2.4),n*.064-.31*scatter),f)
    p.rotation.y=smooth(p.rotation.y,flip*Math.PI*2+(i-2)*.033,still?4:dt)
   })
   apartments.forEach(({g,frame},i)=>{

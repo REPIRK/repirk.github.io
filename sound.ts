@@ -31,7 +31,7 @@ export function approach(x:number,arrival:boolean,dive:number){
  if(!arrival)heard=false
  if(!enabled)return
  const now=ctx.currentTime
- const depth=chapter===3?1:chapter===2?dive:0
+ const depth=chapter===3||chapter===2?dive:0
  filter.frequency.setTargetAtTime(12600*Math.exp(-3.28*depth),now,.16)
  if(voicePan)voicePan.pan.setTargetAtTime(Math.min(.87,Math.max(-.87,x)),now,.12)
  if(!heard&&arrival&&chime&&chapter===0){

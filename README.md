@@ -28,6 +28,12 @@ Index opens a direct route to nine projects, their demos or source, and the rés
 
 The opening chime and the piano in the final chapter share the notes D, A and E. The creature may fall asleep when left alone, respond to a roughly upright heart and carry traces of gold through the signature and sea. The heart detector uses a simple shape heuristic. The sky changes after 21:00 and before 06:00 local time. Ask Asya about the companion in the local scripted dialogue.
 
+## Motion and navigation
+
+A forward scroll from the ocean to the reel leaves time for the underwater close-up and the pullback. The camera eases through the middle of that shot while the audio bed drops. Scrolling beyond the reel, focusing the controls, choosing Reel in Index or requesting reduced motion bypasses the delay. The page never captures the scroll wheel.
+
+The workshop current and models react to the same project focus. The echo puzzle keeps its camera plane fixed for pointer accuracy. At the end of the visit the companion passes a light to the contact block, looks back, then retreats. Move again after it leaves to bring it back. The contact shortcut reveals the links immediately.
+
 ## Local memory
 
 The light collects up to 512 samples during pressed strokes over at most 12 seconds after you take the spark. Trivial movements are discarded. The trail stays in memory unless the visitor chooses Keep my constellation on this device. The localStorage key av-constellation-v1 holds coordinates relative to the trail bounds, times and stroke breaks. A saved trail appears during the next encounter. Forget saved constellation removes the saved copy. The current session can still show a new trail until reload or replay. The av-met key marks a previous encounter. The site sends no trails to a server.

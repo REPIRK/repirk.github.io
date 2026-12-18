@@ -185,3 +185,5 @@ body:has(dialog[open]){overflow:hidden}
 #more .rooms{margin-left:12px;font-size:14px}
 #more .rooms[hidden],#more .preview[hidden]{display:none}
 @media(max-width:760px){#more .rooms{font-size:12px}}
+
+#wash{overflow:clip}

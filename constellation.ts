@@ -409,6 +409,24 @@ export class Memory{
   }
   c.restore()
  }
+ gift(c:Ink,hand:Point,time:number){
+  if(time<.6)return
+  const origin=V(innerWidth*.5+hand.x*innerHeight,(.5-hand.y)*innerHeight)
+  const r=node('lastStar').getBoundingClientRect(),end=V(r.x+r.width*.5,r.y+r.height*.5)
+  const f=gate(1.94,2.22,time),burst=gate(2.13,3.55,time)
+  c.save()
+  c.globalCompositeOperation='lighter'
+  c.globalAlpha=gate(.64,1.21,time)*(1-burst)
+  const tip=blend(origin,end,f)
+  gem(c,tip,5+4*Math.sin(f*Math.PI),false)
+  light(c,tip,28+49*f*(1-burst))
+  if(f>.52)for(let k=0;k<54;k++){
+   const a=k*2.4+burst*.69,radius=burst**.69*(16+49*((.831*k)%1))
+   const p=V(tip.x+radius*Math.sin(a),tip.y+radius*Math.cos(a)-burst*39)
+   light(c,p,2+4*((.237*k)%1),k%4===1)
+  }
+  c.restore()
+ }
  draw(c:Ink,t:number){
   const W=innerWidth,H=innerHeight
   c.save()
