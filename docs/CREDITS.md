@@ -5,3 +5,7 @@
 - Download the four OGG files from https://github.com/rafaelmardojai/blanket/tree/master/data/resources/sounds and place them in the directory above this project. Source credits at https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md .
 - Kawai grand piano from the Versilian Community Sample Library (Sam Gossner), CC0 https://github.com/sgossner/VCSL . In Chordophones/Zithers/Grand Piano, Kawai/Sustains use GPiano_sus_C3_v2_rr1_Player.wav and its C4 and C5 counterparts. Save as C3.wav, C4.wav and C5.wav alongside the OGGs. Original score, time shifting, pitch, reverb and editing in arrange.py.
 - Run python arrange.py with NumPy and FFmpeg to regenerate the recorded layers. The standalone HTML includes the finished mixes.
+
+# Interface
+
+The Quire workspace preview is a screenshot from the team's official project page at https://thequire.app/ (https://thequire.app/_astro/hero-en-dark.BY88_7tM_Z1lD2M2.webp). The image belongs to The Quire team.

@@ -99,6 +99,15 @@ function stored(){
  return []
 }
 
+// Compare the two lobes, notch and taper in drawing coordinates.
+function heartShape(samples:Sample[]){
+ if(samples.length<18)return false
+ const top=(a:number,b:number)=>Math.min(...samples.filter(p=>p.x>=a&&p.x<=b).map(p=>p.y))
+ const l=top(-.44,-.115),r=top(.115,.44),v=top(-.055,.055)
+ const bottom=samples.reduce((a,b)=>a.y>b.y?a:b)
+ return Math.abs(bottom.x)<.205&&bottom.y>.26&&Math.max(l,r)<-.18&&v>Math.max(l,r)+.065&&v<.08&&
+ samples.some(p=>p.x<-.27&&p.y>-.12)&&samples.some(p=>p.x>.27&&p.y>-.12)
+}
 export class Memory{
  private saved=stored()
  private record:Sample[]=[]
@@ -149,6 +158,14 @@ export class Memory{
  arm:Point|null=null
  aim:Point|null=null
  joy=0
+ get trail(){return this.record.length?this.record:this.saved}
+ get warmth(){return this.record.length?gate(.6,1.59,this.now-this.end):this.familiar?.73:0}
+ private heart=false
+ get heartBeat(){
+  const age=this.now-this.end
+  return this.heart&&!this.still&&this.mode===0?gate(1.27,2.15,age)*(1-gate(3.21,4.38,age)):0
+ }
+ get doze(){return gate(8,11,this.idle)}
  get familiar(){return this.saved.length>0}
  get giving(){return this.available}
  constructor(){
@@ -240,12 +257,13 @@ export class Memory{
   if(this.raw.length>=6&&this.travel>.137*size()/innerHeight){
    const start=this.raw[0].t
    this.record=normalize(this.raw).map(p=>({...p,t:p.t-start}))
+   this.heart=heartShape(this.record)
    this.updateSave()
   }
  }
  reset(){
   this.disarm()
-  this.record=[];this.path=[];this.raw=[];this.stage=0;this.share=this.end=-1
+  this.heart=false;this.record=[];this.path=[];this.raw=[];this.stage=0;this.share=this.end=-1
   this.available=this.offering=this.approached=false;this.near=0;this.travel=0;this.raised=-1;this.idle=0;this.lookBack=0
   this.updateSave()
  }
@@ -259,6 +277,7 @@ export class Memory{
  step(dt:number,j:number,still:boolean,s:number,h:number,pointer:Point,busy:boolean,resting:boolean){
   this.now+=dt
   if(j!==this.mode&&j===8)this.show=0
+  if(j!==0||!resting||busy)this.idle=0
   this.mode=j;this.still=still;this.arm=this.aim=null;this.weight=0;this.joy=0;this.play=true;this.spark=0
   if(j===8)this.show+=dt
   const W=innerWidth,H=innerHeight,m=mobile()
@@ -322,10 +341,10 @@ export class Memory{
     this.joy=gate(.62,1.54,age)*(1-gate(1.54,2.65,age))
    }else if(this.end>=0&&open&&(!active||resting)){
     this.idle+=dt
-    if(this.idle>2.3){
+    if(this.idle>2.3&&this.idle<8.4&&this.heartBeat===0){
      const t=this.idle-2.3
      this.nib=V(W*.5+size()*.238*Math.sin(t*1.32),H*.46+size()*.186*Math.cos(t*2.64))
-     this.spark=.64*gate(0,.49,t)*fade
+     this.spark=.64*gate(0,.49,t)*fade*(1-gate(5.2,6.1,t))
      this.aim=world(this.nib)
      if(Math.cos(t*1.32)>.14)this.arm=this.aim
     }
@@ -361,6 +380,34 @@ export class Memory{
  offset(){
   const a=this.still?1:gate(.15,1.16,this.t)
   return {x:mobile()?0:.055*a,y:(mobile()?.075:.145)*a}
+ }
+ reflect(c:Ink,t:number,age:number,dive:number){
+  const strength=gate(.18,1.18,age)*(1-gate(4.9,7.8,age))*(1-gate(.03,.48,dive))
+  const path=this.trail
+  if(!strength||!path.length||this.still)return
+  const W=innerWidth,H=innerHeight,scale=Math.min(W*.59,H*.38)
+  c.save();c.globalCompositeOperation='lighter'
+  const mid=H*.715
+  const ripple=new Path2D()
+  for(const p of path){
+   const y=mid+p.y*scale*.538
+   const x=.5*W+p.x*scale+scale*.025*Math.sin(y*.34+t*1.77)
+   const wave=y+4*Math.cos(x*.052+t*2.62)
+   if(p.lift)ripple.moveTo(x,wave)
+   else ripple.lineTo(x,wave)
+  }
+  c.globalAlpha=strength*.73;c.strokeStyle='#ffc789';c.lineWidth=1.45
+  c.shadowColor='#ff9529';c.shadowBlur=8;c.stroke(ripple);c.shadowBlur=0
+  for(let i=0;i<172;i++){
+   const p=locate(path,i/171).at,v=i*7.61
+   const row=mid+p.y*scale*.538
+   const x=.5*W+p.x*scale+scale*(.023*Math.sin(row*.34+t*1.77)+.026*Math.cos(v+t))
+   const y=row+4*Math.cos(x*.052+t*2.62)+3*Math.sin(v)
+   c.globalAlpha=strength*(.5+.39*Math.sin(v+2*t))
+   c.fillStyle='#ffbf6d';c.fillRect(x,y,3+Math.cos(v)*2,1.3)
+   if(i%5===0)light(c,V(x,y),9+4*Math.sin(v+t))
+  }
+  c.restore()
  }
  draw(c:Ink,t:number){
   const W=innerWidth,H=innerHeight

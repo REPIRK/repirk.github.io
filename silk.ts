@@ -47,7 +47,10 @@ if(journey>.012&&journey<2.03&&fract(x*19.)<.775){
  float dispersal=smoothstep(onset,onset+.213,journey);
  title=dispersal;
  float swirl=sin(dispersal*3.14159);
- float zDepth=(z-.5)*.013+swirl*(1.45*v-.37);
+ float planeTurn=clamp(view.x,-.74,.74)*.14*(1.-swirl);
+ float zDepth=(z-.5)*.016+swirl*(1.45*v-.37)+target.x*planeTurn+target.y*view.y*.11;
+ zDepth+=pow(u,24.)*.17*rest;
+ target.x*=cos(planeTurn);
  float mist=pow(u,16.);
  target+=vec2(sin(a*2.+t*.45),cos(y*13.-t*.57))*(mist*.037+.00014);
  vec2 world=target+swirl*vec2(.13*sin(7.*y+a+t*.24),.24*sin(6.283*z+xy.x*5.+t*.41));
@@ -63,7 +66,11 @@ if(journey>.012&&journey<2.03&&fract(x*19.)<.775){
  float rainStart=1.116+.184*height+.137*y+.051*sin(10.*xy.x+1.2);
  float rain=smoothstep(rainStart,rainStart+.292,journey);
  float land=smoothstep(rainStart+.263,rainStart+.45,journey);
+ float melt=smoothstep(.01,.56,rain)*(1.-smoothstep(.57,1.,rain));
+ float vein=floor((xy.x+.6)*93.);
  float k=rain*rain;
+ projection.x+=melt*((vein+.5)/93.-.6-xy.x)*.81;
+ k+=melt*.23*pow(abs(sin(vein*442.12)),4.)*(.24+z*.76);
  float surfaceY=-.084-.019*sin(18.*xy.x)-.114*v;
  projection.y=mix(projection.y,surfaceY,k)+.038*sin(land*3.14159)*u;
  projection.x+=sin(3.14159*rain)*(.012+.018*z)*sin(x*7.+time)+land*(u-.5)*.16;
@@ -77,7 +84,7 @@ if(journey>.012&&journey<2.03&&fract(x*19.)<.775){
  float sparkle=pow(max(0.,sin(41.*v+t*1.62)),31.);
  pearl+=vec3(.44,.57,.64)*sparkle;
  pearl=mix(pearl,vec3(.61,.79,.98)*(.61+u)+sun*vec3(.72,.41,.24),rain);
- tint=mix(tint,pearl,title);
+ tint=mix(tint,pearl+vec3(.23,.52,.71)*melt*pow(u,6.),title);
  soft=title;
  opacity=mix(opacity,(1.-land)*(.96-.84*mist)*(.71+.29*y)*(1.-.95*indent),title);
  float px=(portrait?.0028:.00259)*min(1.32,aspect)*res.y;

@@ -10,7 +10,8 @@ const sources=[
  new URL('./assets/birds.mp3',import.meta.url),
  new URL('./assets/stream.mp3',import.meta.url),
  new URL('./assets/wind.mp3',import.meta.url),
- new URL('./assets/memory.mp3',import.meta.url)
+ new URL('./assets/memory.mp3',import.meta.url),
+ new URL('./assets/chime.mp3',import.meta.url)
 ]
 const levels=[
  [.32,0,0,0,0,0,.055,0],
@@ -23,7 +24,29 @@ const levels=[
  [.21,0,.06,0,0,0,.05,.17],
  [.18,0,.13,0,0,0,.046,.3]
 ]
-let keys:AudioBufferSourceNode
+let keys:AudioBufferSourceNode,chime:AudioBuffer
+let phrase:AudioBufferSourceNode|undefined,voicePan:StereoPannerNode|undefined
+let heard=false
+export function approach(x:number,arrival:boolean,dive:number){
+ if(!arrival)heard=false
+ if(!enabled)return
+ const now=ctx.currentTime
+ const depth=chapter===3?1:chapter===2?dive:0
+ filter.frequency.setTargetAtTime(12600*Math.exp(-3.28*depth),now,.16)
+ if(voicePan)voicePan.pan.setTargetAtTime(Math.min(.87,Math.max(-.87,x)),now,.12)
+ if(!heard&&arrival&&chime&&chapter===0){
+  heard=true
+  const src=ctx.createBufferSource()
+  const gain=ctx.createGain()
+  voicePan=ctx.createStereoPanner()
+  voicePan.pan.value=Math.min(.86,Math.max(-.86,x))
+  src.buffer=chime;gain.gain.value=.206
+  src.connect(voicePan).connect(gain).connect(filter)
+  src.onended=()=>{if(phrase===src){voicePan=undefined;phrase=undefined}}
+  src.start();phrase=src
+ }
+}
+
 function beginPiano(buffer:AudioBuffer){
  keys=ctx.createBufferSource();keys.buffer=buffer;keys.loop=true
  keys.connect(tracks[7]);keys.start()
@@ -66,6 +89,7 @@ async function init(){
  pan=ctx.createStereoPanner();pan.connect(master)
  await Promise.all(sources.map(async (url,i)=>{
   const data=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())
+  if(i===8){chime=data;return}
   if(i===3){drop=data;return}
   if(i===7){
    const g=tracks[i]=ctx.createGain();g.gain.value=levels[chapter][i];g.connect(filter);beginPiano(data);return

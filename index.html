@@ -6,7 +6,25 @@
 <canvas id="motes"></canvas><canvas id="sky" aria-hidden="true"></canvas><div id="veil"></div><div id="seed" aria-hidden="true"><img src="./assets/car.jpg" alt=""></div>
 <header><a href="#home" aria-label="Arkadiy Vuta" id="logo"><svg width="48" height="28" viewBox="0 0 49 26" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 24 14 2l12 22M23 2l12 22L47 2"/></svg></a>
 <div class="controls"><button id="sound" aria-pressed="true"><i></i><i></i><i></i><i></i><i></i><span>Sound on</span></button><button id="menu" aria-expanded="false" aria-controls="links">Index <b>+</b></button></div></header>
-<nav id="links" hidden><a href="#intro">Arkadiy Vuta</a><a href="#water">Watershed</a><a href="#asya">Asya</a><a href="#wash">Car Wash Crew</a><a href="#more">More work</a><a href="#about">About</a><a href="#contact">Contact</a><button id="credits">Sound credits</button><button id="quality">Quality · Auto</button></nav>
+<dialog id="links" hidden aria-label="Project index">
+<div class="folio">
+ <div class="mast"><small>Arkadiy Vuta &nbsp; / &nbsp; 01 — 09</small><h2>Project index</h2>
+ <div class="shortcuts"><a href="#intro">Introduction</a><a href="#reel">Reel</a><a href="#about">About</a><a href="#contact">Contact</a><button id="quickCV">Résumé ↓</button></div>
+ <div class="prefs"><button id="quality">Quality · Auto</button><button id="credits">Sound credits</button></div></div>
+ <div class="shelf"><div class="entry"><a class="project" href="#water" ><small>01</small><span>Watershed<em>UE5 · Water simulation</em></span></a><a class="direct" href="https://www.fab.com/listings/56f20650-84af-4917-a3c4-9d3157a9498b" aria-label="Watershed · Fab">Fab ↗</a></div>
+<div class="entry"><a class="project" href="#asya" ><small>02</small><span>Asya<em>Python · SQLite · Azure</em></span></a><a class="direct" href="https://t.me/heyasyatut/3" aria-label="Asya · Video">Video ↗</a></div>
+<div class="entry"><a class="project" href="#wash" ><small>03</small><span>Car Wash Crew<em>UE5 · Co-op game</em></span></a><a class="direct" href="https://store.steampowered.com/app/5585990/Car_Wash_Crew/" aria-label="Car Wash Crew · Steam">Steam ↗</a></div>
+<div class="entry"><a class="project" href="#more" data-study="0"><small>04</small><span>The Quire<em>Desktop · Shared workspace</em></span></a><a class="direct" href="https://thequire.app/" aria-label="The Quire · Website">Website ↗</a></div>
+<div class="entry"><a class="project" href="#more" data-study="1"><small>05</small><span>Fake Interior Pro v2<em>UE5 · Window parallax</em></span></a><a class="direct" href="https://www.fab.com/sellers/ArkForge" aria-label="Fake Interior Pro v2 · Fab">Fab ↗</a></div>
+<div class="entry"><a class="project" href="#more" data-study="2"><small>06</small><span>EchoPath<em>UE5 · Action replay</em></span></a><a class="direct" href="https://www.fab.com/sellers/ArkForge" aria-label="EchoPath · Fab">Fab ↗</a></div>
+<div class="entry"><a class="project" href="https://repirk.github.io/quoridor/" ><small>07</small><span>Quoridor<em>C# · WebAssembly</em></span></a><a class="direct" href="https://github.com/REPIRK/quoridor" aria-label="Quoridor · Code">Code ↗</a></div>
+<div class="entry"><a class="project" href="https://github.com/REPIRK/kelvin" ><small>08</small><span>Kelvin<em>Rust · Windows</em></span></a><a class="direct" href="https://github.com/REPIRK/kelvin/blob/main/src/fans.rs" aria-label="Kelvin · Code">Code ↗</a></div>
+<div class="entry"><a class="project" href="https://github.com/REPIRK/Modular-Mechanics-Toolkit-UE5" ><small>09</small><span>Mechanics Toolkit<em>C++ · Unreal Engine</em></span></a><a class="direct" href="https://github.com/REPIRK/Modular-Mechanics-Toolkit-UE5/blob/main/Private/SandboxBuildingComponent.cpp" aria-label="Mechanics Toolkit · Code">Code ↗</a></div></div>
+ <button class="dismiss" autofocus aria-label="Close index">×</button>
+</div></dialog>
+<dialog id="desk" aria-label="The Quire workspace"><form method="dialog"><button autofocus aria-label="Close preview">×</button></form>
+<button class="magnify" aria-label="Zoom workspace" aria-pressed="false"><img alt="The Quire workspace with a geometry textbook, drawing plane and shared notes" src="./assets/quire.webp"></button>
+<footer><span>The Quire &nbsp; / &nbsp; Shared workspace</span><a href="https://thequire.app/" target="_blank" rel="noopener">Original ↗</a></footer></dialog>
 <main>
 <section id="home" aria-label="First contact">
 <div id="sparkTarget" hidden aria-hidden="true"></div>

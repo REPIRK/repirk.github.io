@@ -22,6 +22,12 @@ The creature makes a star, then holds out a spark. Move close and pause briefly,
 
 The signature dissolves into the ocean. Hold the water scene to slow the waves. Asya replays a trail with relative timing or recalls a different moment from the visit. The scripted conversation runs locally. To try the optional EchoPath puzzle, drag through blue, release, then touch gold while the echo visits blue. At the end, give the creature a moment to turn and fly away. Moving the pointer can call it back.
 
+## Details to explore
+
+Index opens a direct route to nine projects, their demos or source, and the résumé. The three workshop links select the corresponding study. In The Quire, View workspace opens a zoomable image from the project website. In Fake Interior, the room name switches between three rooms. EchoPath starts with a visitor's own trail when available, and keeps gaps between strokes.
+
+The opening chime and the piano in the final chapter share the notes D, A and E. The creature may fall asleep when left alone, respond to a roughly upright heart and carry traces of gold through the signature and sea. The heart detector uses a simple shape heuristic. The sky changes after 21:00 and before 06:00 local time. Ask Asya about the companion in the local scripted dialogue.
+
 ## Local memory
 
 The light collects up to 512 samples during pressed strokes over at most 12 seconds after you take the spark. Trivial movements are discarded. The trail stays in memory unless the visitor chooses Keep my constellation on this device. The localStorage key av-constellation-v1 holds coordinates relative to the trail bounds, times and stroke breaks. A saved trail appears during the next encounter. Forget saved constellation removes the saved copy. The current session can still show a new trail until reload or replay. The av-met key marks a previous encounter. The site sends no trails to a server.

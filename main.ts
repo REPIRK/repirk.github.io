@@ -9,10 +9,10 @@ import * as T from 'three'
 const canvas=document.querySelector<HTMLCanvasElement>('#sky')!,gl=canvas.getContext('webgl2',{antialias:false,alpha:false})
 if(!gl)document.body.classList.add('no-gl')
 const renderer=gl&&new T.WebGLRenderer({canvas,context:gl}),scene=new T.Scene(),camera=new T.Camera()
-const U:Record<string,T.IUniform>={};for(let k of 'joy curiosity journey wind orbit time aspect size spill gravity pulse returnLight reach impact sea dive phase age hit water mind awake blink'.split(' '))U[k]={value:0}
+const U:Record<string,T.IUniform>={};for(let k of 'warmth heart nap midnight joy curiosity journey wind orbit time aspect size spill gravity pulse returnLight reach impact sea dive phase age hit water mind awake blink'.split(' '))U[k]={value:0}
 for(let k of ['view','drain','hand','pointer','center','look','res'])U[k]={value:new T.Vector2()}
 U.track={value:trail}
-const head=`uniform vec2 view; uniform float joy,curiosity,wind,journey,orbit,time,aspect,size,spill,gravity,pulse,returnLight,reach,impact,sea,dive,phase,age,hit,water,mind,awake,blink;
+const head=`uniform vec2 view; uniform float warmth,heart,nap,midnight,joy,curiosity,wind,journey,orbit,time,aspect,size,spill,gravity,pulse,returnLight,reach,impact,sea,dive,phase,age,hit,water,mind,awake,blink;
 uniform vec2 drain,hand,pointer,center,look,res;
 float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 `
@@ -27,8 +27,9 @@ vec2 p=(gl_FragCoord.xy-.5*res)/res.y;
 vec2 q=p+view*.021+look*.011+.007*vec2(sin(time*.11),cos(time*.137));
 float n=neb(q*4.+.32*neb(q*6.+1.));
 float l=q.y-.37*q.x+.22*(n-.55)+.05*sin(q.x*5.);
-float fog=.68*exp(-abs(l)*7.-length(q-vec2(.26,.12))*1.9)*pow(n,3.)*3.;
+float fog=(.68+.19*midnight)*exp(-abs(l)*7.-length(q-vec2(.26,.12))*1.9)*pow(n,3.)*3.;
 vec3 c=vec3(.006,.014,.028)+vec3(.11,.235,.32)*fog+vec3(.062,.148,.22)*exp(-5.*length(p-center-vec2(.035,.05)))*smoothstep(.013,.085,size);
+c+=midnight*vec3(.082,.041,.109)*pow(n,2.)*exp(-abs(q.y+.31*q.x-.13)*5.);
 for(int i=0;i<3;i++){
 vec2 v=(q+(look*.009+view*.023)*float(i))*(1.-.15*float(i)*sin(min(journey,1.)*3.14159))* (29.+float(i)*37.)+float(i)*53.;
 vec2 a=floor(v);float h=hash(a);float d=length(fract(v)-.15-.7*vec2(hash(a+5.),hash(a-7.)));
@@ -103,6 +104,19 @@ float lip=smoothstep(.27,.72,foam)*exp(-lens*24.);
 sky+=surge*vec3(.36,.82,1.)*(lip+.28*exp(-lens*6.)*foam);
 sky*=1.-.31*surge*smoothstep(.0,.1,depth);
 sky+=vec3(.32,.66,.83)*exp(-lens*123.)*sin(3.14159*dive)*ridge;
+// A distant current takes the shape of the visitor beneath the moving water.
+if(dive>.065){
+ float pass=smoothstep(.08,.42,dive)*(1.-smoothstep(.67,.95,dive));
+ vec2 deep=vec2(p.x,.87*p.y)-vec2((dive-.51)*.94+.11*sin(time*.28),.29-.54*dive);
+ float ripples=noise(deep*vec2(9.,28.)-vec2(time*.26,time*.43));
+ deep+=.029*(ripples-.5)+.03*vec2(sin(12.*deep.y+time),sin(9.*deep.x-time*.57));
+ float body=length(deep*vec2(.84,1.))-.313+.057*sin(atan(deep.y,deep.x)*3.+time*.5);
+ float film=exp(-abs(body)*36.);
+ sky=mix(sky,sky*vec3(.21,.37,.52),pass*(1.-smoothstep(-.074,.052,body)));
+ sky+=pass*vec3(.07,.41,.59)*(film*ripples+.12*exp(-abs(body)*11.));
+ vec2 eyes=vec2(abs(deep.x)-.065,deep.y-.043);
+ sky+=pass*vec3(.93,.76,.49)*(.25*exp(-length(eyes)*28.)+.8*exp(-length(eyes*vec2(2.9,1.))*55.));
+}
 c=mix(c,sky,sea);
 }
 float visitor=length(p-center);
@@ -153,7 +167,17 @@ vec3 cluster=mix(node(id),node(mod(id+1.,12.)),step(.46,y)*z);
 cluster+=n*(y<.46?.23:.015+rare*.12)*v;
 p=mix(p,mix(cluster,p*.71,step(z,.43)),mind);
 p.xy*=1.+(1.-gravity)*(.19+.62*rare);
+// Loose droplets follow curved orbits and rejoin their original stream.
+float stray=step(.938,u)*(1.-trail)*pow(.5+.5*sin(.97*t+floor(x*21.)*6.17),5.);
+p.xy+=stray*(.33+.49*z)*vec2(cos(a+t*.38),sin(a+t*.38));
 p.xy+=look*.12*p.z;
+p.y*=1.-.23*nap;
+p.x*=1.+.078*nap;
+if(heart>.0){
+ float ha=x*6.283185;
+ vec2 valentine=vec2(1.08*pow(abs(sin(ha)),3.)*sign(sin(ha)),.072*(13.*cos(ha)-5.*cos(2.*ha)-2.*cos(3.*ha)-cos(4.*ha)));
+ p.xy=mix(p.xy,valentine*(.43+.64*pow(y,.47))+.047*n.xy,heart*.98);
+}
 vec2 off=(pointer-center)/size-p.xy;
 p.xy+=.36*off*exp(-dot(off,off)*2.5);
 p.xy*=1.+joy*(.082+rare*.43);
@@ -190,7 +214,10 @@ if(trail>.5)glow=(.22+.58*u)*(.45+.55*cos(p.y*4.+t)*cos(p.y*4.+t));
 glow+=arm*(.16+.39*along)+.64*fall+.34*mind;
 tint=mix(vec3(.51,.76,1.),vec3(.97,.69,.41),mind)*glow;
 float wave=exp(-3.*abs(along*arm+ .18*flow+pulse*2.1-1.))*exp(-pulse*2.9);
-tint+=vec3(.3,.62,.91)*current*.18;
+float filamentLight=pow(.5+.5*sin(9.*flow-1.37*t+4.*p.y),10.);
+float inner=(1.-trail)*filamentLight*(.34+.66*abs(p.z));
+tint+=vec3(.3,.62,.91)*current*.46+vec3(.46,.75,.88)*(.32*inner+.49*stray);
+tint+=vec3(1.,.49,.116)*(warmth*(.63*inner+.78*step(.935,v)*(.41+edge))+heart*(.33+edge*.45));
 tint+=vec3(1.,.54,.17)*joy*(.28+1.3*current+edge*.45);
 tint+=vec3(1.,.68,.32)*wave*1.84+returnLight*.17*vec3(.9,.53,.23)*edge;
 tint+=.13*vec3(.51,.78,1.)*pow(.5+.5*sin(flow*10.+time*2.),8.);
@@ -210,13 +237,14 @@ vec2 p=((gl_FragCoord.xy-.5*res)/res.y-center)/size-look*.26;
 p.y-=p.x*(.09*sin(time*.75)+.06+.13*curiosity);
 p.x=abs(p.x)-.176-.046*hit;
 float bloom=exp(-length(p)*13.);
-p.y/=max(.025,blink*awake);
-float d=length(p/vec2(.027,.084))/(1.+.22*curiosity);
+p.y+=joy*(.052*smoothstep(.0,.05,abs(p.x)));
+p.y/=max(.025,blink*awake*(1.-nap*.94));
+float d=length(p/vec2(.028+.024*nap+.012*joy,.084))/(1.+.22*curiosity);
 float alpha=awake*(.61*bloom+1.-smoothstep(.68,1.24,d));
 gl_FragColor=vec4(mix(vec3(1.,.62,.32),vec3(1.,.975,.87),1.-smoothstep(.8,1.6,d)),alpha);}
 `,2)
 import {mountGallery} from './gallery'
-import {touch,setupSound,landscape,drift} from './sound'
+import {touch,setupSound,landscape,drift,approach} from './sound'
 const $=<E extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<E>(s)!
 $('#fragments').style.setProperty('--ocean-shot','url("'+$<HTMLVideoElement>('#reel video').poster+'")')
 const memory=new Memory()
@@ -231,9 +259,35 @@ function recall(){
 }
 recall()
 setupSound($<HTMLButtonElement>('#sound'))
-function menu(open:boolean){$('#links').hidden=!open;$('#menu').setAttribute('aria-expanded',String(open));$('#menu b').textContent=open?'−':'+'}
-$('#menu').onclick=()=>menu($('#links').hidden)
-document.addEventListener('click',e=>{if(!(e.target as Element).closest('#menu,#quality'))menu(false)})
+const catalog=$<HTMLDialogElement>('#links')
+function menu(open:boolean){
+ if(open===catalog.open)return
+ if(open){catalog.hidden=false;catalog.showModal();catalog.scrollTop=0}
+ else {catalog.close();catalog.hidden=true}
+ $('#menu').setAttribute('aria-expanded',String(open));$('#menu b').textContent=open?'−':'+'
+}
+$('#quickCV').onclick=()=>$('#about a[download]').click()
+catalog.oncancel=e=>{e.preventDefault();menu(false)}
+$('#menu').onclick=()=>menu(!catalog.open)
+catalog.addEventListener('click',e=>{
+ const hit=e.target as HTMLElement
+ if(hit.closest('#quality'))return
+ if(hit===catalog||hit.closest('a,button')){
+  const study=hit.closest<HTMLElement>('[data-study]')?.dataset.study
+  menu(false)
+  if(study!==undefined)document.querySelectorAll<HTMLButtonElement>('.afg-btn')[Number(study)].click()
+ }
+})
+const desk=$<HTMLDialogElement>('#desk'),zoomDesk=$('.magnify')
+zoomDesk.onclick=e=>{
+ const on=zoomDesk.getAttribute('aria-pressed')==='true'
+ const r=zoomDesk.getBoundingClientRect()
+ const x=e.detail?(e.clientX-r.left)/r.width:.5,y=e.detail?(e.clientY-r.top)/r.height:.5
+ zoomDesk.setAttribute('aria-pressed',String(!on))
+ const img=$('#desk img')
+ desk.scrollTo(x*img.clientWidth-desk.clientWidth/2,y*img.clientHeight-desk.clientHeight/2)
+}
+desk.onclose=()=>zoomDesk.setAttribute('aria-pressed','false')
 $('#lab').onclick=()=>{$('aside').hidden=!$('aside').hidden}
 $('#closeLab').onclick=()=>{$('aside').hidden=true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);$('aside').hidden=true}})
@@ -258,6 +312,9 @@ function conversation(){
   ['My first demo is on Friday.', 'What would you like me to remember about it?', 'It’s a water simulation.', 'How did the water demo go on Friday?'],
   ['I’m learning German.', 'Should we practise a little each day?', 'Let’s start with coffee.', 'Einen Kaffee, bitte. Remember our first lesson?']
  ]
+ const echo=memory.trail.length
+ const greeting=echo?'The trail of light you left is still here.':watchedWater?'I remember you stopping at the water.':encounters?'You reached out first.':'You met in the dark.'
+ choices.push(['Who has been following me?',greeting,'Does it have a name?',echo?'Lumen. It kept your light all this way.':'Lumen. It usually travels alone.'])
  const target=$('#notes div')
  let turn=0,branch=0
  function next(){
@@ -361,6 +418,17 @@ function help(dt:number,entry:number){
  const shy=gate(3.93,4.38,washClock)*(1-gate(4.82,5.47,washClock))
  const u=partnerX+56*Math.cos(washClock*6)*(1-peek),v=partnerY+24
  if(washClock>.48&&entry>.5)wipe(u,v,116)
+ if(washClock-dt<2.52&&washClock>=2.52&&wipes<999){
+  brush.save();brush.globalCompositeOperation='source-over'
+  for(let i=0;i<480;i++){
+   const a=i*2.4,r=Math.sqrt((i*.731)%1)
+   const x=u+82*r*Math.cos(a),y=v+62*r*Math.sin(a)
+   if(Math.abs(Math.abs(x-u)-16)<7&&Math.abs(y-v)<17)continue
+   brush.beginPath();brush.arc(x,y,1.2+3.6*r,0,Math.PI*2)
+   brush.fillStyle=r>.72?'#dcf5ff87':'#d0e6fa2d';brush.fill()
+  }
+  brush.restore()
+ }
  if(follow&&shy>.45&&wipes<999){
   brush.save();brush.globalCompositeOperation='source-over'
   for(let i=0;i<10;i++){
@@ -382,7 +450,7 @@ function help(dt:number,entry:number){
    rain.beginPath();rain.arc(k*3-69,59+Math.cos(k*.31)*15,9+5*Math.sin(k*2),0,7);rain.fill()
   }
  }
- companion(rain,0,0,Math.min(69,54/ratio)*(1+.19*peek),washClock,(partnerX-u)*2,-58,false,shy)
+ companion(rain,0,0,Math.min(69,54/ratio)*(1+.46*peek),washClock,(partnerX-u)*2,-58,false,shy)
  rain.restore()
 }
 function clean(){$('#rewash').hidden=false;glass.style.opacity='0';
@@ -403,7 +471,7 @@ function rub(e:PointerEvent){
 foam.onpointermove=rub;foam.onpointerdown=rub
 $('#rinse').onclick=()=>{if(wipes<999)clean();else if(vids[1].paused)vids[1].play();else vids[1].pause()}
 for(const ev of ['play','pause'])vids[1].addEventListener(ev,()=>{if(wipes===999)clean()})
-mountGallery($('#more'))
+mountGallery($('#more'),()=>memory.trail)
 const caption=$('#intro p')
 const aspectView=U.view.value as T.Vector2
 geo.setAttribute('letter',signature(count))
@@ -490,7 +558,7 @@ const surface=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  vec3 N=normalize(vec3(slope*2.4,.42));
  float rim=pow(1.-N.z,1.5);
  float shine=pow(max(0.,dot(N,normalize(vec3(.42,.68,.59)))),16.);
- float skin=smoothstep(.042,.27,d)*(1.-.78*mind);
+ float skin=smoothstep(.032,.25,d)*(1.-.78*mind);
  vec2 bend=vec2(N.x/aspect,N.y)*(.015+.013*rim);
  vec3 under=texture2D(film,uv+bend).rgb;
  under.r=texture2D(film,uv+bend*1.13).r;
@@ -503,7 +571,10 @@ const surface=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  vec3 hue=mix(vec3(.46,.75,.99),vec3(.95,.68,.46),mind);
  vec3 gloss=hue*(.22*rim+.076*max(0.,N.y)+.56*shine)+under*.18;
  float protect=smoothstep(.42,.92,col.r);
- gloss+=hue*(.115*lace+rim*.08);
+ float fresnel=pow(1.-max(.0,N.z),2.);
+ float chine=exp(-abs(d-.142)*22.)*(.55+.45*sin(4.9*N.y+5.*N.x+time*.69));
+ gloss+=hue*(.128*lace+rim*.11+.31*fresnel+.22*chine);
+ gloss+=vec3(.57,.85,1.)*pow(max(0.,dot(N,normalize(vec3(-.56,.3,.79)))),43.)*.34;
  col=mix(col,col*.38+gloss+under*.21,skin*(1.-protect));
  }
  if(mirror>.001&&depth>0.){
@@ -565,12 +636,15 @@ function floatDust(dt:number,visible:number,active:boolean){
 }
 
 let frozen=false,timeScale=1
+const reel=$('#reel')
 const freeze=$('#freeze')
 freeze.onpointerdown=e=>{if(e.isTrusted)freeze.setPointerCapture(e.pointerId);frozen=true}
 freeze.onpointerup=freeze.onpointercancel=freeze.onblur=()=>{frozen=false}
 freeze.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();frozen=true}}
 freeze.onkeyup=()=>{frozen=false}
 addEventListener('blur',()=>{frozen=false;held=false})
+const hour=new Date().getHours()
+U.midnight.value=hour>=21||hour<6?1:0
 let slow=0,swellTime=0,release=4,grip=0,grabbing=false,departure=0,called=false
 const drawings=$('#drafts')
 function leaveLight(){
@@ -605,7 +679,7 @@ function frame(now:number){
  if(h<1.95)swellTime=0;else swellTime+=dt
  const a=still?14:(now-stamp)/1000, ocean=j===2||j===3
  const mix=(i:number,v:number,len:number)=>old[i]+(v-old[i])*smooth(a/len)
- memory.step(dt,j,still,s,h,pointer,!$('aside').hidden||!$('#links').hidden,idle>3.4)
+ memory.step(dt,j,still,s,h,pointer,!$('aside').hidden||catalog.open||desk.open,idle>3.4)
  if(j===4&&entering)recall()
  const firstAct=j<=2
  const reflection=gate(1.18,1.42,h)*(1-gate(1.66,1.81,h))
@@ -627,7 +701,11 @@ function frame(now:number){
  veil.style.opacity=String(mind)
  const depth=(scrollY-boxes[2])/innerHeight
  const plunge=smooth((depth-.095)/.79)
- U.dive.value+=(plunge-U.dive.value)*(still||!ocean?1:1-Math.exp(-dt*7.3))
+ const difference=plunge-U.dive.value
+ U.dive.value+=still||!ocean?difference:Math.sign(difference)*Math.min(Math.abs(difference)*(1-Math.exp(-dt*9)),dt*1.15)
+ const uncover=still||!ocean?1:gate(.59,.89,depth)*gate(.51,.88,U.dive.value)
+ reel.style.opacity=String(uncover)
+ reel.style.pointerEvents=uncover<.16?'none':''
  const pct=(scrollY-boxes[7])/innerHeight
  if(Math.abs(pct)<1.2)drawings.style.setProperty('--offset',String(still?0:pct))
  U.spill.value=+pouring
@@ -656,7 +734,7 @@ function frame(now:number){
  const pause=notice*(1-gate(3.44,3.98,s))
  const slowSea=j===2&&!still&&water>.96&&(frozen||held)
  timeScale+=((slowSea?.035:1)-timeScale)*(1-Math.exp(-dt*6.4))
- freeze.hidden=still||j!==2||h<1.88
+ freeze.hidden=still||j!==2||h<1.88||depth>.12
  const freezeLabel=slowSea?'Release to resume':'Hold to slow time'
  if(freeze.textContent!==freezeLabel)freeze.textContent=freezeLabel
  if(!still)clock+=dt*(1-.83*pause)*Number(controls[1].value)*timeScale
@@ -703,6 +781,10 @@ function frame(now:number){
   const scenePose=memory.pose(cx,cy,sz)
   cx=scenePose.cx;cy=scenePose.cy;sz=scenePose.r
  }
+ if(j===0){
+  cy-=memory.doze*(.049+.008*Math.sin(clock*1.33))
+  sz*=1+.043*memory.doze*Math.sin(clock*1.33)
+ }
  if(j===4){
   const path=memory.offset()
   cx+=path.x;cy+=path.y
@@ -730,12 +812,16 @@ function frame(now:number){
  const studyOpen=j===6&&!!document.querySelector('.afg-details[data-open=true]')
  if(j===6){
   cx=mob?aspect*.33:Math.sin(clock*.29)*aspect*.27;cy=mob?.376:.332;sz*=.24
-  if(studyOpen){cx=mob?aspect*.17:-aspect*.35;cy=mob?.37:.255;sz*=mob?.55:.86}
+  if(studyOpen){
+   cx=mob?aspect*.02:-aspect*.35;cy=mob?.38:.255
+   sz*=document.querySelector('#more .rooms:not([hidden])')?0:mob?.55:.86
+  }
  }
  if(j===7){cx=mob?0:aspect*.22;cy=mob?.244:.035;sz*=mob?.79:.91}
  const center=U.center.value as T.Vector2
  const lerp=still||firstAct?1:1-Math.exp(-dt*3.2)
  center.lerp(dest.set(cx,cy),lerp)
+ approach(2*center.x/aspect,j===0&&!still&&s>6.53&&s<10.5,U.dive.value)
  const target=sz*(1-(still?0:.09*quick))
  U.size.value+=(target-U.size.value)*lerp
  story.record(center,U.size.value,dt,still)
@@ -768,7 +854,7 @@ function frame(now:number){
  if(still)gaze.set(0,0)
  U.look.value.lerp(gaze,1-Math.exp(-dt*10))
  const close=still?0:smooth(1-Math.abs(clock%6.6-5.96)*6)
- const values={joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===5?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-close*.99}
+ const values={warmth:memory.warmth,nap:memory.doze,heart:memory.heartBeat,joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===5?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-close*.99}
  for(const k in values)U[k].value=values[k]
  oceanMesh.visible=sea>.005&&U.dive.value<.48
  train.visible=U.wind.value>.1&&water<.2
@@ -776,6 +862,7 @@ function frame(now:number){
  geo.setDrawRange(0,h>.05&&h<1.9?count:lab?+controls[2].value:quality===1?33000:count)
  drawScene();floatDust(dt,still?0:focus?1:j===1?.5:j===4?.45:0,active&&focus)
  if(ocean&&!still)oceanDust(ink,clock,U.dive.value,depth,pointer,age,sea)
+ if(j===2&&h>1.95)memory.reflect(ink,clock,swellTime,U.dive.value)
  memory.draw(ink,clock)
  if(explicit&&s>8)explicit=false
 }

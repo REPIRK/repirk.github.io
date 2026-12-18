@@ -9,7 +9,7 @@ const items=[
 const tau=2*Math.PI
 const smooth=(v:number,target:number,dt:number)=>v+(target-v)*(1-Math.exp(-dt*6))
 function line(parent:T.Object3D,pts:T.Vector3[],color:number,opacity=1){
- const obj=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color,transparent:true,opacity}))
+ const obj=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color,transparent:true,opacity}))
  parent.add(obj);return obj
 }
 function box(parent:T.Object3D,x:number,y:number,z:number,w:number,h:number,d:number,color:number,basic=false){
@@ -50,15 +50,35 @@ function sheets(group:T.Group){
   return plane
  })
 }
-function room(group:T.Group,soft:T.Texture,visitor:T.Group){
+function room(group:T.Group,soft:T.Texture,visitor:T.Group,kind:number){
  const inside=new T.Group();group.add(inside)
  inside.add(visitor)
- const frame=0x526b88
+ const frame=[0x526b88,0x5b817f,0x88777b][kind]
  for(const x of [-.84,.84])box(inside,x,0,-.76,.08,2.06,1.68,0x29394d)
  for(const y of [-1,1])box(inside,0,y,-.76,1.68,.08,1.66,0x392c2b)
- box(inside,0,0,-1.58,1.65,2,.04,0x2b4350)
+ box(inside,0,0,-1.58,1.65,2,.04,[0x2b4350,0x214439,0x453148][kind])
  for(let j=0;j<12;j++)box(inside,-.75+.137*j,-.959,-.77,.131,.009,1.55,j%3===0?0x543426:0x402b2b)
- for(let j=0;j<3;j++){
+ if(kind===1){
+  // A small greenhouse. Tendrils lean toward the hanging light.
+  for(let j=0;j<4;j++){
+   const x=-.68+j*.213,h=.44+.36*Math.sin(j*32)**2
+   box(inside,x,-.135,-1.19,.16,.14,.17,0x925132)
+   box(inside,x,-.07+h*.5,-1.2,.012,h,.012,0x67a578)
+   for(let n=0;n<6;n++){
+    const leaf=box(inside,x+.048*(n%2?1:-1),-.05+h*(.24+n*.13),-1.19,.123,.056,.086,n%2?0x76ac65:0x337853)
+    leaf.rotation.z=n%2?.45:-.48
+   }
+  }
+  box(inside,-.37,-.224,-1.16,.91,.058,.5,0x967554)
+ }else if(kind===2){
+  box(inside,-.29,.35,-1.48,.87,.76,.075,0x8c5743)
+  box(inside,-.29,.35,-1.43,.8,.69,.033,0x102341,true)
+  for(let i=0;i<36;i++)box(inside,-.29+.34*Math.cos(i*75),.35+.3*Math.sin(i*48),-1.4,.011,.012,.01,0xf2d794,true)
+  const orb=new T.Mesh(new T.SphereGeometry(.142,32,24),new T.MeshBasicMaterial({color:0xd4e7ff}))
+  orb.position.set(-.33,.374,-1.397);inside.add(orb)
+  const shadow=orb.clone();shadow.material=new T.MeshBasicMaterial({color:0x102341})
+  shadow.position.set(-.273,.41,-1.35);inside.add(shadow)
+ }else for(let j=0;j<3;j++){
   box(inside,-.43,.076+j*.29,-1.44,.67,.024,.22,0x64472e)
   for(let i=0;i<8;i++){
    const h=.1+.12*(Math.sin(i*612+j*365)+1)/2
@@ -74,8 +94,8 @@ function room(group:T.Group,soft:T.Texture,visitor:T.Group){
  box(inside,.425,.535,-.9,.009,.91,.009,0x120f0c)
  const cone=new T.Mesh(new T.CylinderGeometry(.074,.18,.152,32),new T.MeshStandardMaterial({color:0x9c5925}))
  cone.position.set(.425,.12,-.9);inside.add(cone)
- const lamp=new T.PointLight(0xffae59,2.2,3);lamp.position.set(.425,.018,-.91);inside.add(lamp)
- const shine=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xffb259,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+ const lamp=new T.PointLight([0xffae59,0xb2ffae,0xe687b2][kind],2.2,3);lamp.position.set(.425,.018,-.91);inside.add(lamp)
+ const shine=new T.Sprite(new T.SpriteMaterial({map:soft,color:[0xffb259,0xc3ffc1,0xffaccf][kind],transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
  shine.position.set(.425,.02,-.72);shine.scale.setScalar(.85);inside.add(shine)
  for(const x of [-.823,.823,0])box(inside,x,0,.065,x===0?.021:.052,2.04,.065,frame)
  for(const y of [-1,1,.46])box(inside,0,y,.074,1.7,y===.46?.018:.056,.08,frame)
@@ -85,7 +105,7 @@ function room(group:T.Group,soft:T.Texture,visitor:T.Group){
   inside.rotation.x=.31*y+.055
   lamp.intensity=on?1.15+.037*Math.sin(t*2):.002
   shine.visible=on;glow.visible=on
-  visitor.position.set(-.459+.097*x,-.041+.05*Math.sin(1.76*t)+(on?-.052:.026),-.818)
+  visitor.position.set((kind===1?.23:-.459)+.097*x,(kind===2?-.45:-.041)+.05*Math.sin(1.76*t)+(on?-.052:.026),kind===2?-.28:-.818)
   visitor.scale.setScalar(on?.8:1.08)
   visitor.rotation.y=.48*x+.09*Math.sin(t)
   visitor.rotation.x=.19*y
@@ -93,7 +113,7 @@ function room(group:T.Group,soft:T.Texture,visitor:T.Group){
  }
 }
 
-export function mountGallery(host:HTMLElement){
+export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift:boolean,t:number}[]){
  host.innerHTML=`<canvas aria-hidden="true"></canvas>
  <small class="studio">04 &nbsp; / &nbsp; Workshop</small>
  <div class="exhibits">${items.map(([title,kind],i)=>`<button class="afg-btn" aria-expanded="false"><span>${title}</span><small>${kind} &nbsp; ↗</small></button>`).join('')}</div>
@@ -118,12 +138,39 @@ export function mountGallery(host:HTMLElement){
  }
  const again=document.createElement('button')
  again.className='retry';again.textContent='Reset ↻'
+ const preview=document.createElement('button')
+ preview.className='line preview';preview.textContent='View workspace +'
+ preview.onclick=()=>document.querySelector<HTMLDialogElement>('#desk')!.showModal()
+ $('.legend').append(preview)
  panel.append(again);again.onclick=()=>{restart();pad.focus({preventScroll:true})}
- const initialPath=Array.from({length:181},(_,i)=>{const t=tau*i/180;return new T.Vector3(1.09*Math.cos(t),.58*Math.sin(2*t),.24*Math.sin(t))})
- let path=initialPath
+ const example=Array.from({length:181},(_,i)=>{const t=tau*i/180;return new T.Vector3(1.09*Math.cos(t),.58*Math.sin(2*t),.24*Math.sin(t))})
+ let initialPath=example,path=initialPath
+ let replayTimes:number[]=[]
+ const breaks=new Set<number>()
+ function storyPath(){
+  const trail=recall()
+  breaks.clear()
+  replayTimes=[]
+  initialPath=example
+  if(trail.length<2)return
+  const span=trail.at(-1)!.t||1
+  initialPath=trail.map((p,i)=>{
+   if(i&&p.lift)breaks.add(i)
+   replayTimes.push(p.t/span)
+   return new T.Vector3(1.83*p.x,-1.83*p.y,0)
+  })
+ }
+ let flat=0
+ const rooms=document.createElement('button')
+ rooms.className='line rooms'
+ $('.legend').append(rooms)
+ const address=()=>{rooms.textContent=['01  Study','02  Greenhouse','03  Night sky'][flat]+'  →'}
+ address()
+ rooms.onclick=()=>{flat=(flat+1)%3;address();lamp=true}
+
  function select(n:number){
   const prev=idx;hot=-1;draw=[];changed=true
-  again.hidden=n!==2||!gl;idx=n;panel.hidden=n<0;panel.dataset.open=String(n>=0);pick.hidden=n>=0
+  rooms.hidden=n!==1;preview.hidden=n!==0;again.hidden=n!==2||!gl;idx=n;panel.hidden=n<0;panel.dataset.open=String(n>=0);pick.hidden=n>=0
   options.forEach((b,i)=>b.setAttribute('aria-expanded',String(n===i)))
   x=y=0;drag=false
   if(n<0){if(prev>=0)options[prev].focus({preventScroll:true});return}
@@ -131,7 +178,9 @@ export function mountGallery(host:HTMLElement){
   $('.legend small').textContent=a[1];$('.legend h3').textContent=a[0];$('.legend p').textContent=a[2]
   const link=$<HTMLAnchorElement>('.legend a');link.href=a[4];link.textContent=a[5]+' ↗'
   $('.keys span').textContent=gl?a[3]:'WebGL 2 required'
-  if(n===2&&gl)restart()
+  if(n===2&&gl){storyPath();restart()
+   if(initialPath!==example)prompt('Your first light. Drag through blue to leave a new echo.')
+  }
   pad.focus({preventScroll:true})
   if(prev>=0)zoom=.34
  }
@@ -239,7 +288,10 @@ export function mountGallery(host:HTMLElement){
  const body=visitor.children[0] as T.Points<T.BufferGeometry,T.PointsMaterial>
  body.material=body.material.clone();body.material.opacity=.38;body.material.color.set(0x6694bf)
  for(const eye of visitor.children.slice(1))eye.scale.multiplyScalar(1.27)
- const windowView=room(groups[1],soft,visitor)
+ const apartments=[0,1,2].map(k=>{
+  const g=new T.Group();groups[1].add(g)
+  return {g,frame:room(g,soft,k===0?visitor:visitor.clone(),k)}
+ })
  const haloGeo=new T.BufferGeometry(),dust:number[]=[]
  for(let i=0;i<1600;i++){
   const a=i*2.399,b=(i*.19832)%1,r=.95+.67*b
@@ -284,13 +336,30 @@ export function mountGallery(host:HTMLElement){
    p.position.lerp(pageTarget.set(n*(.067+px*.07)+scatter*1.42*Math.cos(i*2.4),n*(.263+.068*py)+scatter*1.16*Math.sin(i*2.4),n*.064-.31*scatter),f)
    p.rotation.y=smooth(p.rotation.y,flip*Math.PI*2+(i-2)*.033,still?4:dt)
   })
-  windowView(px,py,lamp,t)
+  apartments.forEach(({g,frame},i)=>{
+   g.visible=flat===i
+   if(g.visible)frame(px,py,lamp,t)
+  })
   phase+=dt*(still&&!playback?0:.237)
   if(still&&phase>=1){phase=0;playback=puzzle==='follow'}
   const route=draw.length>1?draw:path
-  if(draw.length>1||changed){thread.geometry.dispose();thread.geometry=new T.BufferGeometry().setFromPoints(route);changed=false}
+  if(draw.length>1||changed||!thread.geometry.index){
+   const segments=[]
+   for(let i=1;i<route.length;i++)if(route!==initialPath||!breaks.has(i))segments.push(i-1,i)
+   thread.geometry.dispose();thread.geometry=new T.BufferGeometry().setFromPoints(route)
+   thread.geometry.setIndex(segments);changed=false
+  }
   ghosts.forEach((g,k)=>{
    const at=drag&&k===0?1:((phase+1-k*.19)%1)
+   if(route===initialPath&&replayTimes.length){
+    let i=0
+    while(i+1<replayTimes.length&&replayTimes[i+1]<=at)i++
+    const dt=(replayTimes[i+1]??1)-replayTimes[i]
+    const blend=breaks.has(i+1)||dt<.0001?0:(at-replayTimes[i])/dt
+    g.position.lerpVectors(route[i],route[i+1]||route[i],blend)
+    g.children[0].rotation.y=t*1.17+k
+    return
+   }
    const v=Math.max(0,at)*(route.length-1),a=Math.floor(v)
    g.position.lerpVectors(route[a],route[a+1]||route[a],v-a);g.children[0].rotation.y=t*1.17+k
   })
