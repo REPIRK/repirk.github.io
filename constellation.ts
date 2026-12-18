@@ -427,7 +427,7 @@ export class Memory{
   }
   c.restore()
  }
- draw(c:Ink,t:number){
+ draw(c:Ink,t:number,opacity=1){
   const W=innerWidth,H=innerHeight
   c.save()
   c.globalAlpha=1
@@ -452,10 +452,11 @@ export class Memory{
    }
   }
   if(this.mode===4){
+   c.globalAlpha=opacity
    const {span,f,org,r,tip,pos}=this.recollection()
    paint(c,star,f,org,r,t,true,gate(2.04,2.51,this.t))
    if(this.path.length){
-    c.globalAlpha=1-.35*gate(this.duration+2.56,this.duration+4,this.t)
+    c.globalAlpha=opacity*(1-.35*gate(this.duration+2.56,this.duration+4,this.t))
     paint(c,this.path,this.userProgress,pos,span,t)
    }
    if(this.arm)light(c,tip,22)

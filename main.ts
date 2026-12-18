@@ -9,10 +9,10 @@ import * as T from 'three'
 const canvas=document.querySelector<HTMLCanvasElement>('#sky')!,gl=canvas.getContext('webgl2',{antialias:false,alpha:false})
 if(!gl)document.body.classList.add('no-gl')
 const renderer=gl&&new T.WebGLRenderer({canvas,context:gl}),scene=new T.Scene(),camera=new T.Camera()
-const U:Record<string,T.IUniform>={};for(let k of 'dolly warmth heart nap midnight joy curiosity journey wind orbit time aspect size spill gravity pulse returnLight reach impact sea dive phase age hit water mind awake blink'.split(' '))U[k]={value:0}
+const U:Record<string,T.IUniform>={};for(let k of 'arrival recognition dolly warmth heart nap midnight joy curiosity journey wind orbit time aspect size spill gravity pulse returnLight reach impact sea dive phase age hit water mind awake blink'.split(' '))U[k]={value:0}
 for(let k of ['view','drain','hand','pointer','center','look','res'])U[k]={value:new T.Vector2()}
 U.track={value:trail}
-const head=`uniform vec2 view; uniform float dolly,warmth,heart,nap,midnight,joy,curiosity,wind,journey,orbit,time,aspect,size,spill,gravity,pulse,returnLight,reach,impact,sea,dive,phase,age,hit,water,mind,awake,blink;
+const head=`uniform vec2 view; uniform float arrival,recognition,dolly,warmth,heart,nap,midnight,joy,curiosity,wind,journey,orbit,time,aspect,size,spill,gravity,pulse,returnLight,reach,impact,sea,dive,phase,age,hit,water,mind,awake,blink;
 uniform vec2 drain,hand,pointer,center,look,res;
 float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
 `
@@ -25,16 +25,23 @@ float neb(vec2 p){float f=0.,w=.52;for(int i=0;i<7;i++){f+=noise(p)*w;p=mat2(1.6
 void main(){
 vec2 p=(gl_FragCoord.xy-.5*res)/res.y;
 vec2 q=p*(1.-.108*dolly)+vec2(.018,.064)*dolly+view*.021+look*.011+.007*vec2(sin(time*.11),cos(time*.137));
+// Very small parallax while tracking the approach. Keep the sea's coordinate system fixed.
+q+=arrival*(.061*center+.023*look);
 float n=neb(q*4.+.32*neb(q*6.+1.));
 float l=q.y-.37*q.x+.22*(n-.55)+.05*sin(q.x*5.);
 float fog=(.68+.19*midnight)*exp(-abs(l)*7.-length(q-vec2(.26,.12))*1.9)*pow(n,3.)*3.;
 vec3 c=vec3(.006,.014,.028)+vec3(.11,.235,.32)*fog+vec3(.062,.148,.22)*exp(-5.*length(p-center-vec2(.035,.05)))*smoothstep(.013,.085,size);
 c+=midnight*vec3(.082,.041,.109)*pow(n,2.)*exp(-abs(q.y+.31*q.x-.13)*5.);
 for(int i=0;i<3;i++){
-vec2 v=(q+(look*.009+view*.023)*float(i))*(1.-.15*float(i)*sin(min(journey,1.)*3.14159))* (29.+float(i)*37.)+float(i)*53.;
+vec2 v=(q+arrival*.035*float(i)*center+(look*.009+view*.023)*float(i))*(1.-.15*float(i)*sin(min(journey,1.)*3.14159))* (29.+float(i)*37.)+float(i)*53.;
 vec2 a=floor(v);float h=hash(a);float d=length(fract(v)-.15-.7*vec2(hash(a+5.),hash(a-7.)));
 float s=pow(h,22.)*(.75+.25*sin(2.*time+100.*h));
 c+=vec3(.77,.9,1.)*s*(exp(-d*d*1250.)+.09*exp(-d*17.));}
+if(arrival>.001){
+ float wake=length((p-center)*vec2(.81,1.));
+ float glow=exp(-wake*6.4)*smoothstep(.018,.16,size);
+ c+=arrival*glow*mix(vec3(.024,.086,.14),vec3(.102,.077,.055),recognition)*(.22+1.9*n*n);
+}
 float lit=smoothstep(.25,.88,journey)*(1.-smoothstep(1.25,1.77,journey));
 float dustLight=neb(q*vec2(2.,8.)+time*.02+8.);
 c+=lit*vec3(.07,.145,.21)*exp(-abs(p.y-.045-.06*(dustLight-.5))*8.)*(.18+dustLight*dustLight);
@@ -185,6 +192,13 @@ p.x+=.18*flow+.12*sin(4.*p.y+t);
 p.y+=.18*sin(3.*p.x+2.*p.z-t*.65)+.11*cos(3.7*p.z+t*.59);
 p.z+=.18*cos(4.*p.x+t*.78);
 p.xy=mat2(.94,-.34,.34,.94)*p.xy;
+if(arrival>.001){
+ // A turn around the vertical axis runs from the leading edge to the end of each filament.
+ float turn=arrival*(-.66+.71*recognition-.14*trail*sin(time*2.2+p.y));
+ p.xz=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*p.xz;
+ p.xy*=1.+arrival*.091*p.z;
+ p.x+=.17*arrival*trail*sin(p.y*2.7+t*.97);
+}
 float id=floor(x*12.);
 vec3 cluster=mix(node(id),node(mod(id+1.,12.)),step(.46,y)*z);
 cluster+=n*(y<.46?.23:.015+rare*.12)*v;
@@ -244,6 +258,13 @@ tint+=vec3(1.,.49,.116)*(warmth*(.63*inner+.78*step(.935,v)*(.41+edge))+heart*(.
 tint+=vec3(1.,.54,.17)*joy*(.28+1.3*current+edge*.45);
 tint+=vec3(1.,.68,.32)*wave*1.84+returnLight*.17*vec3(.9,.53,.23)*edge;
 tint+=.13*vec3(.51,.78,1.)*pow(.5+.5*sin(flow*10.+time*2.),8.);
+float facing=smoothstep(-.73,.69,p.z);
+vec3 ice=vec3(.31,.76,1.);
+float shell=(1.-trail)*(1.-mind)*(1.-arm)*(1.-water)*(1.-smoothstep(.0,.16,journey));
+float filamentSun=pow(.5+.5*sin(5.*p.y+4.2*p.z+flow*2.-t*1.16),15.);
+tint*=1.+shell*(facing-.46)*.44;
+tint+=shell*ice*(.43*filamentSun*edge+.19*current*facing);
+tint+=shell*vec3(.91,.45,.14)*recognition*exp(-abs(p.y+.04)*4.4)*(.16+.82*filamentSun);
 opacity=(1.-smoothstep(.76,1.,water))*mix(1.,fade,smoothstep(0.,.26,water))*mix(.92,.39,trail)*(1.-.53*rare);
 ${passageVertex}}
 `,fragmentShader:`
@@ -389,7 +410,37 @@ vids.forEach(v=>{
  else if(!reduced.matches&&!paused.has(v))v.play().catch(()=>{v.controls=true})
  },{threshold:[0,.22,.62]}).observe(v)
 })
-const washWindow=$('.window')
+const washWindow=$('.window'),rim=$('.meniscus'),rinse=$('#rinse'),rewash=$('#rewash')
+const washCopy=$('#wash .copy'),memories=$('.memory'),fragments=$('#fragments')
+let windowHeight=0
+// The edge light and the windshield use identical coordinates, in either direction.
+function windshield(progress:number,exit:number,mobile:boolean,still:boolean){
+ const entering=still?1:gate(mobile?-.78:-.94,-.076,progress)
+ const leaving=still?0:gate(-.98,-.2,exit)
+ const controls=still||document.activeElement===rinse||document.activeElement===rewash?1:gate(-.39,-.12,progress)*(1-gate(-.94,-.59,exit))
+ for(const button of [rinse,rewash]){
+  button.style.opacity=String(controls)
+  button.style.pointerEvents=controls>.3?'':'none'
+ }
+ const lens=entering>0&&entering<1
+ const x=mobile?50:72-21*entering
+ const y=mobile?43:39+8*entering
+ const radius=(.061*entering+entering**2*.91)*Math.hypot(innerWidth,windowHeight)
+ const lift=mobile?0:progress*innerHeight*(1-gate(-.64,-.035,progress))*.95
+ washWindow.style.translate=lens?'0 '+lift+'px':''
+ washWindow.style.scale=String(1+.09*leaving)
+ washWindow.style.opacity=String(gate(0,.12,entering)*(1-.98*leaving))
+ washWindow.style.clipPath=lens?'circle('+radius+'px at '+x+'% '+y+'%)':''
+ washWindow.style.pointerEvents=entering>.86?'':'none'
+ rim.style.opacity=String(lens?gate(0,.21,entering)*(1-gate(.47,.73,entering)):0)
+ if(lens){
+  rim.style.setProperty('--mx',x+'%');rim.style.setProperty('--my',y+'%')
+  rim.style.setProperty('--r',radius+'px')
+ }
+ const title=still||washCopy.contains(document.activeElement)?1:gate(-.58,-.16,progress)
+ washCopy.style.opacity=String(title)
+ washCopy.style.translate=title===1?'':'0 '+(1-title)*26+'px'
+}
 const foam=$<HTMLCanvasElement>('#foam'),brush=foam.getContext('2d')!
 foam.width=1050;foam.height=780
 for(let i=0;i<2350;i++){
@@ -410,7 +461,7 @@ const beads=Array.from({length:74},()=>({x:rand()*1050,y:rand()*780,r:2+rand()**
 const glass=document.createElement('canvas')
 glass.width=1050;glass.height=780;glass.style.pointerEvents='none'
 const rain=glass.getContext('2d')!
-foam.after(glass)
+rim.after(glass)
 const foamSeed=brush.getImageData(0,0,1050,780)
 function resetWash(){
  brush.putImageData(foamSeed,0,0)
@@ -434,8 +485,8 @@ function help(dt:number,entry:number){
  drizzle(dt)
  while(recent.length>1&&recent[1].t<washClock-.32)recent.shift()
  const follow=recent[0]&&washClock-recent[0].t<1.38
- const x=follow?1050-recent[0].x:765+135*Math.cos(3.4*washClock)
- const y=follow?recent[0].y:177+93*Math.sin(4.5*washClock)+Math.min(240,washClock*38)
+ const x=follow?1050-recent[0].x:(mobile()?586:765)+135*Math.cos(3.4*washClock)
+ const y=follow?recent[0].y:(mobile()?266:177)+93*Math.sin(4.5*washClock)+Math.min(240,washClock*38)
  partnerX+=(x-partnerX)*(1-Math.exp(-dt*7));partnerY+=(y-partnerY)*(1-Math.exp(-dt*7))
  const peek=gate(1.76,2.35,washClock)*(1-gate(3.37,4.03,washClock))
  const shy=gate(3.93,4.38,washClock)*(1-gate(4.82,5.47,washClock))
@@ -507,16 +558,17 @@ let boxes:number[]=[],mode=-1,last=0,stamp=0,age=40,clock=0,reach=0,sea=0,water=
 let pouring=false,old=[0,0,0],quick=0,idle=0,held=false,detached=false
 const controls=Array.from(document.querySelectorAll<HTMLInputElement>('aside input'))
 const mobile=()=>innerWidth<=760
-function measure(){boxes=sections.map(el=>el.offsetTop)}
+function measure(){boxes=sections.map(el=>el.offsetTop);windowHeight=washWindow.offsetHeight}
 new ResizeObserver(measure).observe($('main'))
 function resize(){
  measure()
+ document.body.classList.toggle('economy',quality===1)
  renderer?.setPixelRatio(Math.min([1.5,1,2][quality],devicePixelRatio,[1750,1024,2500][quality]/Math.max(innerWidth,innerHeight)))
  renderer?.setSize(innerWidth,innerHeight,false)
  U.res.value.set(canvas.width,canvas.height);U.aspect.value=innerWidth/innerHeight
 }
 onresize=resize;resize();document.fonts.ready.then(resize)
-$('#quality').onclick=()=>{quality=(quality+1)%3;$('#quality').textContent='Quality · '+['Auto','Low','High'][quality];resize()}
+$('#quality').onclick=()=>{slow=0;quality=(quality+1)%3;$('#quality').textContent='Quality · '+['Auto','Low','High'][quality];resize()}
 let startle=0,absence=6
 let rush=0,glance=0,attention=0,attentionTime=0
 const focusPoint=new T.Vector2(),scan=new T.Vector2()
@@ -597,6 +649,16 @@ const surface=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
  under+=vec3(.71,.88,1.)*stars;
  vec3 hue=mix(vec3(.46,.75,.99),vec3(.95,.68,.46),mind);
  vec3 gloss=hue*(.22*rim+.076*max(0.,N.y)+.56*shine)+under*.18;
+ // A grazing reflection and a second layer below the skin move at different speeds.
+ if(journey<.15&&sea<.01){
+  float core=(1.-smoothstep(.0,.15,journey))*(1.-mind);
+  vec2 local=(uv-.5)*vec2(aspect,1.)-center;
+  float filament=sin(local.y*41.+sin(28.*local.x+time*.73)+N.x*2.4-time*.87);
+  float glassLight=pow(max(0.,dot(N,normalize(vec3(-.63,.68,.29)))),12.);
+  vec3 refracted=texture2D(film,uv-bend*.65).rgb;
+  gloss+=core*(vec3(.5,.83,1.)*(.49*glassLight+.105*pow(abs(filament),9.)*rim)
+                 +.19*refracted*(1.-rim));
+ }
  float protect=smoothstep(.42,.92,col.r);
  float fresnel=pow(1.-max(.0,N.z),2.);
  float chine=exp(-abs(d-.142)*22.)*(.55+.45*sin(4.9*N.y+5.*N.x+time*.69));
@@ -680,7 +742,7 @@ addEventListener('blur',()=>{frozen=false;held=false})
 const hour=new Date().getHours()
 U.midnight.value=hour>=21||hour<6?1:0
 let slow=0,swellTime=0,release=4,grip=0,grabbing=false,departure=0,called=false
-const drawings=$('#drafts')
+const drawings=$('#drafts'),header=$('header')
 const lastStar=$('#lastStar')
 let farewell=0,returnFlight=0,travel=0
 function leaveLight(){
@@ -695,7 +757,9 @@ function frame(now:number){
  let elapsed=(now-last)/1000
  if(elapsed<.006)return
  const dt=Math.min(.1,elapsed);last=now
- if(elapsed>.042&&elapsed<.2&&quality===0&&++slow===95){quality=1;$('#quality').textContent='Quality · Low';resize()}
+ // A series of slow frames matters more than isolated hitches over a long visit.
+ if(quality===0&&elapsed<.24&&!document.hidden)slow=Math.max(0,slow+(elapsed>.042?1:-.56))
+ if(quality===0&&slow>=95){quality=1;$('#quality').textContent='Quality · Low';resize()}
  if(document.hidden)return
  const still=reduced.matches&&!explicit
  const moving=pointer.x!==4&&age<.32
@@ -717,6 +781,8 @@ function frame(now:number){
  }
  const progress=scrollY/innerHeight
  travel+=((still?0:progress)-travel)*(1-Math.exp(-dt*4.1))
+ const pageEdge=Math.min(Math.abs(scrollY-boxes[j]),Math.abs(scrollY-(boxes[j+1]??boxes[j])))
+ header.style.setProperty('--shade',j<4?'0':gate(.05,.24,pageEdge/innerHeight).toFixed(2))
  const raw=scrollY/Math.max(1,boxes[1])
  const s=story.tick(Math.min(elapsed,.13),Math.min(2.1,Math.max(0,raw)),still,moving,raw>2.38||mode>2)
  const h=still?(j<2?0:2.1):story.value
@@ -763,28 +829,18 @@ function frame(now:number){
  }
  const washProgress=(scrollY-boxes[5])/innerHeight
  const workshop=(scrollY-boxes[6])/innerHeight
- if((workshop>-1.35&&workshop<.38)||entering){
-  const pull=still?0:gate(-.97,-.22,workshop)
-  washWindow.style.opacity=String(1-.96*pull)
-  washWindow.style.scale=String(1+.12*pull)
- }
- $('#fragments').style.opacity=String(mind*(1-gate(-1,-.82,washProgress)))
- if(washProgress>-.99&&washProgress<.2&&!still){
- const reveal=smooth((washProgress+.98)/.84)
- const cy=9+29*reveal
- washWindow.style.clipPath='circle('+(2+115*reveal)+'vmax at '+(mob?50:71)+'% '+cy+'%)'
- }else washWindow.style.clipPath='none'
- const seed=$('#seed')
- const seedT=gate(-.88,-.68,washProgress)*(1-gate(-.61,-.39,washProgress))
- $('.memory').style.opacity=String(still?1:1-gate(-.99,-.85,washProgress))
-
- seed.style.opacity=String(still?0:seedT)
- seed.style.transform='translate(-50%,-50%) scale('+(1+2.12*gate(-.72,-.37,washProgress))+')'
+ if((washProgress>-1.16&&workshop<.22)||entering)windshield(washProgress,workshop,mob,still)
+ const releaseMemory=still?0:gate(-.996,mob?-.842:-.68,washProgress)
+ fragments.style.opacity=String(mind*(1-releaseMemory))
+ memories.style.opacity=String(1-releaseMemory)
  if(j===5&&wipes<999){
   if(still||washProgress>.31||washClock>12)clean()
-  else help(dt,gate(-.31,-.175,washProgress))
+  else help(dt,gate(-.48,-.25,washProgress)*(1-gate(-.96,-.71,workshop)))
  }
  const notice=gate(2.27,2.98,s)
+ const arrival=j===0&&!still?(1-gate(5.43,6.43,s))*(1-gate(.003,.164,h)):0
+ const recognition=arrival*gate(2.23,2.89,s)*(1-gate(3.77,4.8,s))
+ U.arrival.value=arrival;U.recognition.value=recognition
  const pause=notice*(1-gate(3.44,3.98,s))
  const slowSea=j===2&&!still&&water>.96&&(frozen||held)
  timeScale+=((slowSea?.035:1)-timeScale)*(1-Math.exp(-dt*6.4))
@@ -831,12 +887,23 @@ function frame(now:number){
  U.wind.value=firstAct&&!still?pose.flight:0;U.journey.value=h;U.orbit.value=pose.orbit
  const hush=gate(.28,.435,U.dive.value)*(1-gate(.67,.91,U.dive.value))
  const crossing=firstAct&&!still?pose.flight*gate(.012,.19,pose.radius):0
- drift(ocean?U.dive.value*1.6-.8:mob?pose.cx*4:pose.cx*1.33,crossing+(ocean&&!still?hush*.17:0),firstAct&&!still?h:0,
-  still?0:j===0?gate(5.08,5.74,s)*(1-gate(6.13,6.79,s)):ocean?hush*.9:0)
+ const sweep=still?0:j===0?gate(3.4,4.54,s)-2*gate(4.54,4.97,s)+gate(4.97,6.21,s):0
+ const throughGlass=still?0:gate(-.89,-.56,washProgress)*(1-gate(-.56,-.17,washProgress))
+ const leaving=still?0:gate(-.95,-.62,workshop)*(1-gate(-.62,-.13,workshop))
+ const lastFlight=j===8&&!still?gate(6.31,7.15,departure)*(1-gate(7.63,8.96,departure)):0
+ const position=firstAct?(mob?pose.cx*4:pose.cx*1.33):U.center.value.x*2/aspect
+ const air=crossing+(ocean&&!still?hush*.17:0)+throughGlass*.235+leaving*.21+lastFlight*.18
+ drift(ocean?U.dive.value*1.6-.8:position,air,firstAct&&!still?h:0,
+  still?0:j===0?gate(5.08,5.74,s)*(1-gate(6.13,6.79,s)):ocean?hush*.9:0,
+  sweep,Math.max(Math.abs(sweep),leaving,throughGlass,lastFlight))
  aspectView.lerp(active&&!still?dest.copy(pointer).clampLength(0,.8):dest.set(0,0),1-Math.exp(-3.3*dt))
  if(firstAct&&!still){cx=pose.cx;cy=pose.cy;sz=pose.radius}
  if(firstAct&&still&&j===1)sz=.001
  if(j===0&&!still){
+  // Arrest the drift, lean away, then commit to the close pass.
+  const lean=recognition*(1-gate(3.33,3.99,s))
+  cx+=lean*aspect*.024;cy+=lean*.017
+  sz*=1.-.107*lean+.041*arrival*gate(3.87,4.36,s)
   if(memory.familiar&&h<.12){
    const meet=gate(1.47,2.43,s)*(1-gate(3.03,3.77,s))
    cx+=(aspect*(mob?.121:.175)-cx)*meet
@@ -865,6 +932,17 @@ function frame(now:number){
   const path=memory.offset()
   cx+=path.x;cy+=path.y
   sz*=mob?.74:.82
+  const handoff=still?0:gate(-.98,-.5,washProgress)
+  if(mob){
+   const retreat=still?0:gate(-1,-.77,washProgress)
+   cx+=aspect*.466*retreat
+   cy+=.063*retreat-.414*gate(.34,1,handoff)
+   sz*=1-.94*retreat
+  }else{
+   cx+=(.178*aspect-cx)*handoff
+   cy+=(.054-cy)*handoff
+   sz*=1-.94*handoff
+  }
  }
 
  const back=gate(0,1.44,returnFlight)
@@ -882,9 +960,11 @@ function frame(now:number){
   if(cursor&&departure<1.96){cx+=pointer.x*.17*(1-back);cy+=pointer.y*.12*(1-back)}
  }
  if(j===5){
-  const transfer=gate(-.48,-.27,washProgress)
-  cx=aspect*(mob?.08:.24);cy=(mob?.205:.096)-transfer*.16
-  sz*=.64-.6*transfer
+  const release=still?0:gate(-.9,-.49,workshop)
+  cx=aspect*(mob?.437:.24-.25*Math.sin(Math.PI*release))
+  cy=mob?.185-.472*release:.046+.248*Math.sin(release*2.5)
+  sz*=.009+(mob?.166:.27)*release
+  U.wind.value=(mob?.24:.69)*Math.sin(release*Math.PI)
  }
  const studyOpen=j===6&&!!document.querySelector('.afg-details[data-open=true]')
  if(j===6){
@@ -892,6 +972,11 @@ function frame(now:number){
   const station=hovered?Array.prototype.indexOf.call(hovered.parentElement!.children,hovered)-1:Math.sin(clock*.43)
   cx=mob?aspect*(.27-.036*station):station*aspect*.301
   cy=(mob?.368:.324)+.032*Math.cos(clock*.82)
+  if(mob&&!still){
+   const lift=gate(-.51,-.03,workshop)
+   cy+=(1-lift)*(-.283-cy)
+   cx+=(1-lift)*(.434*aspect-cx)
+  }
   sz*=hovered?.296:.236
   U.wind.value=still?0:Math.min(.63,Math.abs(U.center.value.x-cx)*1.97)
   if(studyOpen){
@@ -911,7 +996,7 @@ function frame(now:number){
  const lag=still?0:T.MathUtils.clamp(progress-travel,-.77,.77)
  aspectView.y+=lag*dt*.34
  const center=U.center.value as T.Vector2
- const lerp=still||firstAct?1:1-Math.exp(-dt*3.2)
+ const lerp=still||firstAct?1:1-Math.exp(-dt*(mob&&j===4&&washProgress>-.99?18:mob&&j===6?7:3.2))
  center.lerp(dest.set(cx,cy),lerp)
  approach(2*center.x/aspect,j===0&&!still&&s>6.53&&s<10.5,U.dive.value)
  const target=sz*(1-(still?0:.09*quick))
@@ -941,6 +1026,10 @@ function frame(now:number){
  if(cursor&&detached&&hand.distanceTo(pointer)<.023&&contact>1.2&&reach>.87){lastTouch.copy(hand);contact=0;detached=false;encounters++;touch(hand.x*2/aspect)}
  gaze.set((notice-1)*1.64,.51*(1-notice))
  if(notice===1&&active)gaze.copy(pointer).sub(center).multiplyScalar(2.2).clampLength(0,.88)
+ if(recognition>.001){
+  const eyeLine=active&&age<2.4?dest.copy(pointer):dest.set(0,-.04)
+  gaze.lerp(eyeLine.sub(center).multiplyScalar(2.42).clampLength(0,1.03),recognition)
+ }
  if(auto&&!cursor)gaze.set(.34,-.21)
  if(j===8){
   if(returnStar)gaze.copy(hand).sub(center).multiplyScalar(4.5).clampLength(0,1.12)
@@ -956,17 +1045,22 @@ function frame(now:number){
  if(j===0&&absence<1.44)gaze.copy(lost).sub(center).multiplyScalar(2.5).clampLength(0,1.07)
  if(still)gaze.set(0,0)
  U.look.value.lerp(gaze,1-Math.exp(-dt*10))
- const close=still?0:Math.max(smooth(1-Math.abs(clock%6.6-5.96)*6),j===8?smooth(1-Math.abs(departure-5.38)*3.1):0)
+ const close=still?0:Math.max(.88*recognition*smooth(1-Math.abs(s-3.33)*7.2),smooth(1-Math.abs(clock%6.6-5.96)*6),j===8?smooth(1-Math.abs(departure-5.38)*3.1):0)
  const values={dolly:lag,warmth:memory.warmth,nap:memory.doze,heart:memory.heartBeat,joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===5?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-.99*Math.max(close,j===0&&!still?gate(.32,.89,startle):0)}
  for(const k in values)U[k].value=values[k]
  oceanMesh.visible=sea>.005&&U.dive.value<.48
  train.visible=U.wind.value>.1&&water<.2
- points.visible=water<1&&U.size.value>.003&&!(j===5&&washProgress>-.26)
+ points.visible=water<1&&U.size.value>.003&&(j!==5||workshop>-.9)
  geo.setDrawRange(0,h>.05&&h<1.9?count:lab?+controls[2].value:quality===1?33000:count)
  drawScene();floatDust(dt,still?0:focus?1:j===1?.5:j===4?.45:0,active&&focus)
  if(ocean&&!still)oceanDust(ink,clock,U.dive.value,U.dive.value,pointer,age,sea)
  if(j===2&&h>1.95)memory.reflect(ink,clock,swellTime,U.dive.value)
- memory.draw(ink,clock)
+ if(j===4&&releaseMemory>0){
+  ink.save()
+  ink.translate(0,-innerHeight*releaseMemory*(mob?.49:.37))
+  if(releaseMemory<1)memory.draw(ink,clock,1-releaseMemory)
+  ink.restore()
+ }else memory.draw(ink,clock)
  if(j===8&&!still&&farewell<3.57)memory.gift(ink,hand,farewell)
  if(explicit&&s>8)explicit=false
 }

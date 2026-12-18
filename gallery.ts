@@ -356,14 +356,16 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   glass.scale.setScalar(5.8);glass.position.z=-.91;glass.renderOrder=-4;g.add(glass)
   return glass
  })
- let last=0,t=0,w=0,h=0,assembly=0
+ let last=0,t=0,w=0,h=0,assembly=0,limit=0
  function animate(now:number){
   if(!visible)return
   const dt=Math.min(.085,(now-last)*.001);last=now
   const still=reduced.matches,mobile=innerWidth<=760
   if(!still)t+=dt
-  if(w!==host.clientWidth||h!==host.clientHeight){
-   w=host.clientWidth;h=host.clientHeight;renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
+  const cap=document.body.classList.contains('economy')?1:1.6
+  if(w!==host.clientWidth||h!==host.clientHeight||limit!==cap){
+   limit=cap
+   w=host.clientWidth;h=host.clientHeight;renderer.setPixelRatio(Math.min(limit,devicePixelRatio))
    renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
   }
   const f=still?1:1-Math.exp(-dt*7)
@@ -453,5 +455,5 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   if(visible===e.isIntersecting)return
   visible=e.isIntersecting
   if(visible)requestAnimationFrame(animate)
- }).observe(host)
+ },{rootMargin:'120px 0px'}).observe(host)
 }

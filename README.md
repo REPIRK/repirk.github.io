@@ -28,6 +28,10 @@ Index opens a direct route to nine projects, their demos or source, and the rés
 
 The opening chime and the piano in the final chapter share the notes D, A and E. The creature may fall asleep when left alone, respond to a roughly upright heart and carry traces of gold through the signature and sea. The heart detector uses a simple shape heuristic. The sky changes after 21:00 and before 06:00 local time. Ask Asya about the companion in the local scripted dialogue.
 
+## Version 1.0
+
+The first encounter uses a turn, a blink and a passing wind layer that follows the flight. The transition from Asya opens a mask over the real Car Wash Crew video and its foam. On narrow screens the light moves along the right edge to keep the text clear. Auto quality adapts to sustained slow frames and reduces both WebGL render targets. Selecting Auto again resets the frame history.
+
 ## Motion and navigation
 
 A forward scroll from the ocean to the reel leaves time for the underwater close-up and the pullback. The camera eases through the middle of that shot while the audio bed drops. Scrolling beyond the reel, focusing the controls, choosing Reel in Index or requesting reduced motion bypasses the delay. The page never captures the scroll wheel.

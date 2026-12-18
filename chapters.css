@@ -93,11 +93,9 @@
 
 #cinema .shot,#notes .chat button{float:none}
 #notes .chat button{display:block;line-height:1.46}
-#more .painting:focus-visible{outline:none}#more .painting:focus-visible:focus-within{box-shadow:inset 0 -1px 0 #9cbbda40}
-#seed{position:fixed;z-index:1;left:72%;top:39%;width:min(15vw,18vh);aspect-ratio:1;border-radius:50%;box-shadow:0 0 40px #ffcb9794,inset 0 0 15px #fff;overflow:hidden;opacity:0;pointer-events:none}
-#seed img{width:100%;height:100%;object-fit:cover;mask-image:radial-gradient(black 43%,transparent 72%)}
 #more.static-lab .afg-btn{padding-top:0;justify-content:center}
-@media(max-width:760px){#seed{top:22%;left:50%;width:23vw}}
+#more .painting:focus-visible{outline:none}#more .painting:focus-visible:focus-within{box-shadow:inset 0 -1px 0 #9cbbda40}
+
 
 #rewash{position:absolute;top:16%;left:7%;padding:12px 17px;z-index:4;font:11px/1.55 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;background:#011425b8;border-radius:30px}
 #foam{touch-action:pan-y}
@@ -186,4 +184,45 @@ body:has(dialog[open]){overflow:hidden}
 #more .rooms[hidden],#more .preview[hidden]{display:none}
 @media(max-width:760px){#more .rooms{font-size:12px}}
 
-#wash{overflow:clip}
+
+/* The aperture reveals the live windshield, including the foam and the passing light. */
+#wash{overflow-x:clip;overflow-y:visible}
+.meniscus{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+ background:radial-gradient(circle at var(--mx) var(--my),transparent calc(var(--r) - 34px),#ffbf6626 calc(var(--r) - 9px),#fff1cc9e calc(var(--r) - 2px),#ffb26070 var(--r),transparent calc(var(--r) + 2px))}
+#rinse,#rewash{transition:color .3s,background .3s}
+#wash .copy,#asya .copy,#about .copy{text-wrap:pretty}
+#wash .copy p,#asya .copy p,#about .copy p,.legend p{line-height:1.59}
+.copy h3,.legend h3,.bye{text-wrap:balance}
+.line{position:relative}
+.line::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:#ffcf92;transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.2,.68,.22,1)}
+.line:focus-visible::after,.line:hover::after{transform:scaleX(1)}
+@media (hover:hover){
+ #rinse:hover,#rewash:hover{background:#061325ed}
+ .line:hover,.social a:hover,.social button:hover{color:#ffdbab}
+}
+@media(max-width:760px){
+ #wash .copy p,#asya .copy p,#about .copy p{line-height:1.54}
+ .legend p{line-height:1.46}
+ #sound,#menu,.social a,.social button,.controls button{position:relative}
+ #sound::before,#menu::before,.social a::before,.social button::before{content:"";position:absolute;inset:-10px -5px}
+ #rinse,#rewash{min-height:38px}
+}
+@media(max-width:370px){
+ #contact .social{gap:10px 17px}
+ #wash .line,#about .line{font-size:12px;margin-right:9px}
+ header .controls{gap:14px}
+}
+@media(prefers-reduced-motion:reduce){.line:after{transition:none}}
+
+header::after{content:"";position:absolute;inset:0 0 -17px;z-index:-1;pointer-events:none;
+ background:linear-gradient(#02060d 6%,#02060de8 51%,transparent);opacity:var(--shade,0)}
+@media(min-width:761px) and (max-height:579px){
+ #more{min-height:385px}
+ .legend{width:39%;top:47%}
+ .legend h3{font-size:clamp(22px,7vh,40px)}
+ .legend p{font-size:13px;line-height:1.38;margin:9px 0}
+ .legend .line,.legend .preview{font-size:12px;margin:0 12px 0 0}
+ .afg-btn{padding-top:max(169px,44svh);gap:9px}
+ .afg-btn small{font-size:9px}
+ .keys{bottom:2%}
+}

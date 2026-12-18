@@ -1,4 +1,5 @@
 let ctx:AudioContext, master:GainNode, filter:BiquadFilterNode, pan:StereoPannerNode
+let movingAir:AudioBufferSourceNode,airFilter:BiquadFilterNode,echo:GainNode
 let bed:GainNode,stream:GainNode, stereo:StereoPannerNode
 let enabled=false,chapter=0,ready:Promise<void>,drop:AudioBuffer
 const tracks:GainNode[]=[]
@@ -51,11 +52,14 @@ function beginPiano(buffer:AudioBuffer){
  keys=ctx.createBufferSource();keys.buffer=buffer;keys.loop=true
  keys.connect(tracks[7]);keys.start()
 }
-// Pan a filtered layer of the sea as the creature passes the listener.
-export function drift(x:number,wind:number,journey:number,hush=0){
+// Only the passing wind changes pitch. Water and piano keep their original timing.
+export function drift(x:number,wind:number,journey:number,hush=0,swoop=0,room=0){
  if(!enabled||!stream)return
  const swell=Math.exp(-((journey-1.72)**2)*81)
  const now=ctx.currentTime
+ movingAir.playbackRate.setTargetAtTime(.74+.085*swoop,now,.11)
+ airFilter.frequency.setTargetAtTime(1230+1110*Math.abs(swoop)-420*room,now,.13)
+ echo.gain.setTargetAtTime(.18*room,now,.22)
  bed.gain.setTargetAtTime(1-.95*hush,now,.096)
  stereo.pan.setTargetAtTime(Math.min(.93,Math.max(-.93,x)),now,.068)
  stream.gain.setTargetAtTime(.39*wind+.31*swell,now,.121)
@@ -95,12 +99,20 @@ async function init(){
    const g=tracks[i]=ctx.createGain();g.gain.value=levels[chapter][i];g.connect(filter);beginPiano(data);return
   }
   if(i===6){
-   const voice=ctx.createBufferSource(),tone=ctx.createBiquadFilter()
+   const voice=movingAir=ctx.createBufferSource(),tone=airFilter=ctx.createBiquadFilter()
    tone.type='lowpass';tone.frequency.value=1230
    stream=ctx.createGain();stream.gain.value=0
    stereo=ctx.createStereoPanner()
    voice.buffer=data;voice.loop=true;voice.playbackRate.value=.74
    voice.connect(tone).connect(stream).connect(stereo).connect(master)
+   // Short, dark early reflections leave the distant pass in the opposite ear.
+   echo=ctx.createGain();echo.gain.value=0
+   stream.connect(echo)
+   for(const [delay,side] of [[.066,-.68],[.112,.52]]){
+    const tap=ctx.createDelay(.2),panner=ctx.createStereoPanner()
+    tap.delayTime.value=delay;panner.pan.value=side
+    echo.connect(tap).connect(panner).connect(master)
+   }
    voice.start(0,2)
   }
   const g=tracks[i]=ctx.createGain(),src=ctx.createBufferSource()
