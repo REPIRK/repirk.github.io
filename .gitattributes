@@ -1,0 +1,8 @@
+*.pdf binary
+docs/** -text
+docs/*.md text eol=lf
+docs/**/*.txt text eol=lf
+docs/*.txt text eol=lf
+docs/*.html text eol=lf
+docs/assets/index-*.js binary linguist-generated=true
+docs/assets/index-*.css binary linguist-generated=true

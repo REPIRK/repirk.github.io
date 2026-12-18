@@ -1,0 +1,12 @@
+node_modules/
+dist/
+assets/crew.mp4
+assets/drive.mp4
+assets/wash.jpg
+assets/wash.mp4
+assets/water.mp4
+prepare.py
+finish.py
+polish.py
+banner.cjs
+resume2.py

@@ -1,0 +1,129 @@
+let ctx:AudioContext, master:GainNode, filter:BiquadFilterNode, pan:StereoPannerNode
+let bed:GainNode,stream:GainNode, stereo:StereoPannerNode
+let enabled=false,chapter=0,ready:Promise<void>,drop:AudioBuffer
+const tracks:GainNode[]=[]
+const sources=[
+ new URL('./assets/night.mp3',import.meta.url),
+ new URL('./assets/waves.mp3',import.meta.url),
+ new URL('./assets/embers.mp3',import.meta.url),
+ new URL('./assets/reach.mp3',import.meta.url),
+ new URL('./assets/birds.mp3',import.meta.url),
+ new URL('./assets/stream.mp3',import.meta.url),
+ new URL('./assets/wind.mp3',import.meta.url),
+ new URL('./assets/memory.mp3',import.meta.url)
+]
+const levels=[
+ [.32,0,0,0,0,0,.055,0],
+ [.29,0,.068,0,0,0,.053,.12],
+ [.11,.36,0,0,0,0,.087,0],
+ [.26,.28,.06,0,0,.29,0,0],
+ [.075,0,.18,0,0,0,0,.46],
+ [0,0,.037,0,.24,.12,.049,0],
+ [.24,0,.118,0,0,0,.032,.08],
+ [.21,0,.06,0,0,0,.05,.17],
+ [.18,0,.13,0,0,0,.046,.3]
+]
+let keys:AudioBufferSourceNode
+function beginPiano(buffer:AudioBuffer){
+ keys=ctx.createBufferSource();keys.buffer=buffer;keys.loop=true
+ keys.connect(tracks[7]);keys.start()
+}
+// Pan a filtered layer of the sea as the creature passes the listener.
+export function drift(x:number,wind:number,journey:number,hush=0){
+ if(!enabled||!stream)return
+ const swell=Math.exp(-((journey-1.72)**2)*81)
+ const now=ctx.currentTime
+ bed.gain.setTargetAtTime(1-.95*hush,now,.096)
+ stereo.pan.setTargetAtTime(Math.min(.93,Math.max(-.93,x)),now,.068)
+ stream.gain.setTargetAtTime(.39*wind+.31*swell,now,.121)
+}
+export function landscape(i:number){
+ if(enabled&&i!==chapter&&(i===4||i===8)&&keys){
+  const tail=tracks[7],now=ctx.currentTime
+  tail.gain.setTargetAtTime(0,now,.21)
+  keys.stop(now+1.45)
+  const track=tracks[7]=ctx.createGain()
+  track.gain.value=0;track.connect(filter)
+  beginPiano(keys.buffer)
+ }
+ chapter=i
+ if(!enabled)return
+ tracks.forEach((g,k)=>g.gain.setTargetAtTime(levels[i][k],ctx.currentTime,.86))
+ filter.frequency.setTargetAtTime(i===3?510:12500,ctx.currentTime,.51)
+}
+let touched=-10
+export function touch(x:number){
+ if(!enabled||!drop||ctx.currentTime-touched<2.5)return
+ touched=ctx.currentTime
+ const src=ctx.createBufferSource(),g=ctx.createGain()
+ src.buffer=drop;src.playbackRate.value=.81+Math.random()*.18
+ pan.pan.setTargetAtTime(Math.min(.86,Math.max(-.86,x)),touched,.04)
+ g.gain.value=.19;src.connect(g).connect(pan);src.start()
+}
+async function init(){
+ master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination)
+ filter=ctx.createBiquadFilter();filter.frequency.value=12000;bed=ctx.createGain();filter.connect(bed);bed.connect(master)
+ pan=ctx.createStereoPanner();pan.connect(master)
+ await Promise.all(sources.map(async (url,i)=>{
+  const data=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())
+  if(i===3){drop=data;return}
+  if(i===7){
+   const g=tracks[i]=ctx.createGain();g.gain.value=levels[chapter][i];g.connect(filter);beginPiano(data);return
+  }
+  if(i===6){
+   const voice=ctx.createBufferSource(),tone=ctx.createBiquadFilter()
+   tone.type='lowpass';tone.frequency.value=1230
+   stream=ctx.createGain();stream.gain.value=0
+   stereo=ctx.createStereoPanner()
+   voice.buffer=data;voice.loop=true;voice.playbackRate.value=.74
+   voice.connect(tone).connect(stream).connect(stereo).connect(master)
+   voice.start(0,2)
+  }
+  const g=tracks[i]=ctx.createGain(),src=ctx.createBufferSource()
+  src.buffer=data;src.loop=true;g.gain.value=levels[chapter][i]
+  src.connect(g).connect(filter);src.start()
+ }))
+}
+export function setupSound(button:HTMLButtonElement){
+ let wanted=true,loaded=false
+ const label=button.querySelector('span')!
+ function reflect(){
+  const running=!!ctx&&ctx.state==='running'
+  enabled=loaded&&wanted&&running&&!document.hidden
+  label.textContent=!wanted?'Sound off':running?'Sound on':'Enable sound'
+  button.setAttribute('aria-pressed',String(wanted&&running))
+  button.title=wanted&&running?'Mute':'Play sound'
+  if(!loaded)return
+  master.gain.cancelScheduledValues(ctx.currentTime)
+  master.gain.setTargetAtTime(enabled?.71:0,ctx.currentTime,enabled?.38:.1)
+  if(enabled)landscape(chapter)
+ }
+ function start(){
+  if(!wanted||document.hidden)return
+  try{
+   if(!ctx){
+    ctx=new AudioContext()
+    ctx.onstatechange=reflect
+    ready=init()
+    ready.then(()=>{loaded=true;reflect()}).catch(()=>{button.disabled=true;label.textContent='No audio'})
+   }
+   if(ctx.state!=='running')void ctx.resume().then(reflect).catch(reflect)
+   reflect()
+  }catch{button.disabled=true;label.textContent='No audio'}
+ }
+ function unlock(e:Event){
+  if(!wanted||ctx?.state==='running'||button.contains(e.target as Node))return
+  start()
+ }
+ for(const type of ['pointerdown','pointerup','keydown','click'])document.addEventListener(type,unlock,true)
+ button.onclick=()=>{
+  wanted=!(wanted&&ctx?.state==='running')
+  if(wanted)start()
+  else reflect()
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){reflect();if(ctx)void ctx.suspend()}
+  else if(wanted)start()
+ })
+ start()
+}

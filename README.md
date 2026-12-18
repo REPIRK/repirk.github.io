@@ -1,0 +1,37 @@
+# First Light | Arkadiy Vuta
+
+[Visit the live portfolio](https://repirk.github.io/).
+
+Open the exported dist/Portfolio.html directly in a recent browser with WebGL 2 and H.264 support. It uses local Bodoni Moda and Manrope fonts and includes procedural art, video and the downloadable PDF. External project links require a connection.
+
+## Development
+
+Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a static multi-file Vite build in dist, and the self-contained dist/Portfolio.html. The separate file is large because it carries both videos. Serve dist/index.html over HTTP for normal web use. No credentials or back end required. Run `npm run pages` to rebuild the generated docs directory for GitHub Pages. The web build loads the recordings as individual files.
+
+- main.ts controls the creature, waves, interaction, scene changes, local preferences and memory study.
+- passage.ts projects the flight path, steers the creature and samples the typeface. silk.ts morphs the point field, and wake.ts draws translucent trails.
+- gallery.ts renders the WebGL workshop. Select any sculpture to open the demo. The browser studies are illustrative and do not execute Unreal Engine or The Quire.
+- swell.ts displaces a perspective grid over the water shader. traces.ts draws the second wash participant and bubbles. constellation.ts handles the transfer of light, trail replay and the two star maps.
+- sound.ts starts the stereo score on load where allowed. If playback is blocked, the first click, tap or keypress unlocks it. Muting stays in effect during navigation. Regenerate the ambient beds with python score.py night embers using NumPy and FFmpeg. See CREDITS.md for the field recordings and piano in arrange.py.
+- site.css, chapters.css and index.html define the page.
+- resume.py regenerates the PDF using reportlab, pypdf, pypdfium2 and Pillow. The finished file is in assets.
+
+## Viewing
+
+The creature makes a star, then holds out a spark. Move close and pause briefly, or tap the light, to take it. Moving away leaves a gold trail. On a touchscreen, slide sideways from the spark. Vertical scrolling stays available, and every chapter works without a trail. Replay the encounter with the arrow at bottom left. The star at bottom right opens the lab. Quality is available in Index. Reduced motion skips the opening animation and automatic video playback.
+
+The signature dissolves into the ocean. Hold the water scene to slow the waves. Asya replays a trail with relative timing or recalls a different moment from the visit. The scripted conversation runs locally. To try the optional EchoPath puzzle, drag through blue, release, then touch gold while the echo visits blue. At the end, give the creature a moment to turn and fly away. Moving the pointer can call it back.
+
+## Local memory
+
+The light collects up to 512 pointer samples over at most 12 seconds after you take the spark. Trivial movements are discarded. The trail stays in memory unless the visitor chooses Keep my constellation on this device. The localStorage key av-constellation-v1 holds coordinates relative to the trail bounds, times and stroke breaks. A saved trail appears during the next encounter. Forget saved constellation removes the saved copy. The current session can still show a new trail until reload or replay. The av-met key marks a previous encounter. The site sends no trails to a server.
+
+## Media
+
+Watershed is a silent edit from the developer's UE5 trailer v7. Car Wash Crew is an edit of the ArkForge Steam gameplay trailer (app 5585990). These clips and the PDF belong to the portfolio owner. Project pages are linked directly in the HTML. Three.js is MIT licensed. The generated standalone build includes its license.
+
+## Checks
+
+With Chrome and Playwright installed, run node verify.cjs from this directory after building. It tests local memory, audio amplitude and mute, navigation, detail dialogs, the gallery and the PDF download. Run node qa.cjs for a desktop and mobile viewport capture sequence. Run node sequence.cjs 1280 and node sequence.cjs 390 for repeatable captures of the flight, lettering, reflection and dive. Run node chapters.cjs to exercise the golden trail, idle fallback, save and forget, reel cues, slow motion, scripted conversation, foam, EchoPath puzzle and ending at both viewport widths. Run node touch.cjs for emulated touch input, two separate strokes and native scrolling. Run node offline.cjs to check local video and navigation. The QA scripts save screenshots one directory above this source directory.
+
+Run node pages.cjs after npm run pages to test sound in Chrome with autoplay allowed and blocked.
