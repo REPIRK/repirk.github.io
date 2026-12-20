@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   const move=(x,y,n=1)=>p.mouse.move(x,y,{steps:n})
   const selection=()=>p.evaluate(()=>getSelection().toString())
   const save=async()=>{
-   await step(28)
+   await step(48)
    return p.evaluate(()=>{
     const button=document.querySelector('#keep')
     if(button.hidden)return []
@@ -57,12 +57,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   }
   await reset()
   await move(704,320);await p.mouse.down();await move(928,320,20);await p.mouse.up()
-  await move(928,484,10);await step(5);await p.mouse.down()
+  await move(928,484,10);await step(26);await p.mouse.down()
   await move(704,484,20);await p.mouse.up()
   const multi=await save()
   assert.equal(multi.filter(s=>s.lift).length,2)
   assert(multi.every(s=>Math.abs(s.y)>.25))
   assert.deepEqual(errors,[])
+  await p.evaluate(()=>{document.querySelector('#again').click();step(127);scrollTo({top:120,behavior:'instant'});step(65)})
+  const spark=await p.locator('#sparkTarget').boundingBox()
+  assert(spark&&Math.abs(spark.y+spark.height/2-320)<2,'Small scroll keeps the offer alive and aligned')
+  await move(704,320);await p.mouse.down();await move(890,320,18);await p.mouse.up()
+  assert((await save()).length>=6,'Light can still be taken after a small scroll')
   console.log('Release, selection, hover, cancellation, pointer capture and distinct strokes passed.')
  }finally{await browser.close()}
 })()

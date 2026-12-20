@@ -54,6 +54,7 @@ export function oceanDust(c:Ink,t:number,dive:number,progress:number,p:XY,age:nu
    glow(c,x,y,64,'#2ddff4',.57*Math.exp(-age*2.4))
   }
  }
+ if(dive<=.19){c.restore();return}
  c.globalAlpha=fade*gate(.19,.91,dive)
  for(let i=0;i<156;i++){
   const q=orbs[i*3],v=.3+q.k

@@ -23,6 +23,17 @@ try{
  for(const v of ['#reel','#wash']){
  await jump(v);await wait(1300);assert(await p.locator(v+' video').evaluate(v=>!v.error&&v.currentTime>0))
  }
+ await jump('#reel')
+ const playing=()=>p.waitForFunction(()=>!document.querySelector('#reel video').paused)
+ await playing()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.waitForFunction(()=>document.querySelector('#reel video').paused)
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await playing()
+ await p.click('#pauseReel')
+ await p.waitForFunction(()=>document.querySelector('#reel video').paused)
+ await jump('#water');await wait(600);await jump('#reel');await wait(1650)
+ assert(await p.locator('#reel video').evaluate(v=>v.paused),'A manual pause must survive navigation')
  for(const v of ['#contact','#intro','#water','#asya','#home']){await jump(v);await wait(140)}
  await wait(1600);await snap('back')
  await p.reload();await wait(1600);await snap('again')

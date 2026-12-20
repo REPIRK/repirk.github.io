@@ -172,12 +172,13 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
  const reduced=matchMedia('(prefers-reduced-motion:reduce)')
  let idx=-1,zoom=0,hot=-1,x=0,y=0,px=0,py=0,flip=0,lamp=true,visible=false,drag=false
  let draw:T.Vector3[]=[],phase=0,changed=false,playback=false
+ let keyboardAim=false
  let puzzle:'draw'|'follow'|'solved'='draw'
  const blue=new T.Vector3(-.71,.28,0),gold=new T.Vector3(.71,-.28,0)
  const guide=$('.keys span')
  function prompt(text:string){if(guide.textContent!==text)guide.textContent=text}
  function restart(){
-  puzzle='draw';drag=false;draw=[];changed=true;path=initialPath;phase=0;playback=false
+  keyboardAim=false;puzzle='draw';drag=false;draw=[];changed=true;path=initialPath;phase=0;playback=false
   prompt('Carry the light through blue, then release.')
  }
  const again=document.createElement('button')
@@ -271,7 +272,7 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   const rect=(idx>=0?pad:host).getBoundingClientRect()
   x=T.MathUtils.clamp((e.clientX-rect.left)*2/rect.width-1,-1,1)
   y=T.MathUtils.clamp((e.clientY-rect.top)*2/rect.height-1,-1,1)
-  if(idx===2&&gl)aim()
+  if(idx===2&&gl){keyboardAim=false;aim()}
   if(drag)append()
  }
  pad.onpointerdown=e=>{
@@ -290,7 +291,7 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   e.preventDefault()
   x=T.MathUtils.clamp(x+(e.key==='ArrowRight'?.18:e.key==='ArrowLeft'?-.18:0),-1,1)
   y=T.MathUtils.clamp(y+(e.key==='ArrowDown'?.18:e.key==='ArrowUp'?-.18:0),-1,1)
-  if(idx===2){aim();if(puzzle==='draw'){drag=true;append()}}
+  if(idx===2){keyboardAim=true;aim();if(puzzle==='draw'){drag=true;append()}}
  }
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
  if(!gl){host.classList.add('static-lab');return}
@@ -330,6 +331,10 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   }
   return g
  })
+ // The pointer is already visible. Only arrow-key input needs an aiming dot.
+ const keyDot=new T.Sprite(new T.SpriteMaterial({map:soft,color:0xfff4c5,transparent:true,depthTest:false}))
+ keyDot.scale.setScalar(.11)
+ groups[2].add(keyDot)
  const visitor=ghosts[0].clone()
  const body=visitor.children[0] as T.Points<T.BufferGeometry,T.PointsMaterial>
  body.material=body.material.clone();body.material.opacity=.38;body.material.color.set(0x6694bf)
@@ -356,9 +361,11 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   glass.scale.setScalar(5.8);glass.position.z=-.91;glass.renderOrder=-4;g.add(glass)
   return glass
  })
- let last=0,t=0,w=0,h=0,assembly=0,limit=0
+ let last=0,t=0,w=0,h=0,assembly=0,limit=0,animation=0
  function animate(now:number){
   if(!visible)return
+  animation=requestAnimationFrame(animate)
+  if(now-last<6)return
   const dt=Math.min(.085,(now-last)*.001);last=now
   const still=reduced.matches,mobile=innerWidth<=760
   if(!still)t+=dt
@@ -420,8 +427,14 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
    thread.geometry.dispose();thread.geometry=new T.BufferGeometry().setFromPoints(route)
    thread.geometry.setIndex(segments);changed=false
   }
+  // Keep the new stroke clear. Start the echo only once the route is committed.
+  thread.visible=!drag||draw.length>1
+  keyDot.visible=idx===2&&keyboardAim&&puzzle!=='solved'
+  if(keyDot.visible)keyDot.position.copy(live)
   ghosts.forEach((g,k)=>{
-   const at=drag&&k===0?1:((phase+1-k*.19)%1)
+   g.visible=!drag
+   if(drag)return
+   const at=(phase+1-k*.19)%1
    if(route===initialPath&&replayTimes.length){
     let i=0
     while(i+1<replayTimes.length&&replayTimes[i+1]<=at)i++
@@ -436,8 +449,7 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
   })
   for(const b of beacons)b.visible=idx===2
   if(idx===2){
-   if(puzzle!=='draw')ghosts[0].position.copy(live)
-   const onBlue=puzzle==='follow'&&ghosts[1].position.distanceTo(blue)<.28
+   const onBlue=puzzle==='follow'&&ghosts[0].position.distanceTo(blue)<.28
    const onGold=puzzle==='follow'&&live.distanceTo(gold)<.28
    if(onBlue&&onGold){
     puzzle='solved'
@@ -449,11 +461,11 @@ export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift
    })
   }
   renderer.render(scene,camera)
-  requestAnimationFrame(animate)
  }
  new IntersectionObserver(([e])=>{
   if(visible===e.isIntersecting)return
   visible=e.isIntersecting
-  if(visible)requestAnimationFrame(animate)
+  if(visible)animation=requestAnimationFrame(animate)
+  else cancelAnimationFrame(animation)
  },{rootMargin:'120px 0px'}).observe(host)
 }

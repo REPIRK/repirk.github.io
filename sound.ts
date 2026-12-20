@@ -79,6 +79,19 @@ export function landscape(i:number){
  filter.frequency.setTargetAtTime(i===3?510:12500,ctx.currentTime,.51)
 }
 let touched=-10
+// A quiet D/A/E figure, routed through the existing mute and room mix.
+export function ring(x:number,index:number,level:number){
+ if(!enabled||chapter!==0)return
+ const voice=ctx.createOscillator(),gain=ctx.createGain(),position=ctx.createStereoPanner()
+ const t=ctx.currentTime
+ voice.frequency.value=[293.665,440,587.33,659.255][index]
+ position.pan.value=Math.max(-.8,Math.min(.8,2*x-1))
+ gain.gain.setValueAtTime(0,t)
+ gain.gain.linearRampToValueAtTime(level,t+.032)
+ gain.gain.exponentialRampToValueAtTime(.0001,t+1.5)
+ voice.connect(gain).connect(position).connect(filter)
+ voice.start(t);voice.stop(t+1.52)
+}
 export function touch(x:number){
  if(!enabled||!drop||ctx.currentTime-touched<2.5)return
  touched=ctx.currentTime
@@ -91,7 +104,7 @@ async function init(){
  master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination)
  filter=ctx.createBiquadFilter();filter.frequency.value=12000;bed=ctx.createGain();filter.connect(bed);bed.connect(master)
  pan=ctx.createStereoPanner();pan.connect(master)
- await Promise.all(sources.map(async (url,i)=>{
+ const decoded=await Promise.allSettled(sources.map(async (url,i)=>{
   const data=await ctx.decodeAudioData(await (await fetch(url)).arrayBuffer())
   if(i===8){chime=data;return}
   if(i===3){drop=data;return}
@@ -119,6 +132,8 @@ async function init(){
   src.buffer=data;src.loop=true;g.gain.value=levels[chapter][i]
   src.connect(g).connect(filter);src.start()
  }))
+ // A missing accent should not mute every other layer.
+ if(decoded.every(result=>result.status==='rejected'))throw Error('No playable audio')
 }
 export function setupSound(button:HTMLButtonElement){
  let wanted=true,loaded=false

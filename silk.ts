@@ -15,6 +15,7 @@ float lane=floor(y*9.),alongTrail=clamp((z-.245)/.755,0.,1.);
 float angle=lane*2.4+alongTrail*(4.2+lane*.23)+t*1.17;
 vec3 past=sampleTrail(alongTrail);
 vec2 tangent=sampleTrail(alongTrail-.034).xy-sampleTrail(alongTrail+.034).xy;
+float stride=length(tangent);
 tangent=normalize(tangent+vec2(.00012,.00008));
 vec2 normal=vec2(-tangent.y,tangent.x);
 float span=(.68+.68*sin(3.14159*alongTrail))*(.98-.58*alongTrail);
@@ -44,6 +45,9 @@ if(journey>.012&&journey<2.03&&fract(x*19.)<.775){
  vec2 xy=portrait?letter.zw:letter.xy;
  vec2 target=xy*(portrait?aspect*.861:min(aspect*.86,1.81));
  target.y+=portrait?.053:.041;
+ // Lift the letters as the first drops separate from the baseline.
+ target.y+=.052*smoothstep(1.,1.32,journey);
+ target*=1.-.085*smoothstep(.90,1.08,journey);
  float column=xy.x+.5;
  float onset=.12+column*.39+.09*y;
  float dispersal=smoothstep(onset,onset+.213,journey);
@@ -100,6 +104,12 @@ if(journey<2.03){
   opacity*=.65+.35*smoothstep(.08,.21,abs(screen.y-.04));
  }
 }
+// A paused head leaves many coincident history samples. Fade the stationary
+// end of a moving ribbon before it piles up into a second silhouette.
+float pile=smoothstep(.04,.18,alongTrail)*(1.-smoothstep(.0008,.018,stride));
+float launch=1.-smoothstep(.26,.65,journey);
+pile=max(pile,launch*smoothstep(.07,.34,alongTrail));
+opacity*=1.-pile*smoothstep(.31,.82,filament)*(1.-title)*smoothstep(.02,.11,journey);
 feather=soft;
 gl_PointSize=clamp(dotSize,1.,36.);
 `

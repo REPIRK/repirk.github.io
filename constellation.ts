@@ -1,5 +1,5 @@
 import {gate} from './passage'
-import {touch} from './sound'
+import {touch,ring} from './sound'
 type Point={x:number,y:number}
 type Sample=Point&{t:number,lift:boolean}
 type Ink=CanvasRenderingContext2D
@@ -91,6 +91,91 @@ function paint(c:Ink,path:Sample[],f:number,origin:Point,s:number,t:number,blue=
  c.restore()
  return end
 }
+// Five sweeps, with a breath at each outer tip and a slower final turn.
+function progress(age:number){
+ const beats=[.83,1.27,1.62,1.94,2.24,2.72]
+ for(let i=0;i<5;i++)if(age<beats[i+1]){
+  const u=Math.max(0,(age-beats[i])/(beats[i+1]-beats[i]))
+  return (i+.32*u+.68*gate(0,1,u))*.2
+ }
+ return 1
+}
+function birth(c:Ink,o:Point,r:number,a:number,tip:Point,source:Point){
+ if(a>=3.88)return
+ c.save()
+ const alpha=c.globalAlpha, f=progress(a),close=gate(2.72,3.8,a)
+ c.globalCompositeOperation='lighter'
+ // Light leaves the body in two twisting filaments before the first stroke.
+ const flow=gate(.17,.55,a)*(1-gate(.78,1.56,a))
+ if(flow>0){
+  const root=V(source.x+r*(mobile()?.06:.39),source.y+r*(mobile()?.36:.13))
+  const dx=tip.x-root.x,dy=tip.y-root.y
+  for(const side of [-1,1]){
+   c.beginPath()
+   for(let i=0;i<=74;i++){
+    const u=i/74,p=blend(root,tip,u)
+    const curl=Math.sin(Math.PI*u)*(.16+side*.065*Math.sin(u*7-8*a))
+    p.x-=dy*curl;p.y+=dx*curl
+    c.lineTo(p.x,p.y)
+    const pulse=(u+3-1.6*a+side*.17)%1
+    c.globalAlpha=alpha*flow*(.08+.68*pulse**6)
+    if(i%2===0)light(c,p,r*(.027+.049*pulse**5),side<0)
+   }
+   c.globalAlpha=alpha*flow*.55
+   c.strokeStyle=side<0?'#99e7ff':'#ffce87'
+   c.lineWidth=.85;c.stroke()
+  }
+ }
+ // The surrounding dust falls into the moving point, then escapes from the five tips.
+ const pull=gate(.1,.68,a)*(1-gate(.74,1.34,a))
+ c.globalAlpha=alpha*pull*.68
+ light(c,tip,r*.66,true)
+ for(let i=0;i<118&&pull>0;i++){
+  const seed=(i*.618034)%1,u=(seed+.95*a)%1,theta=i*2.4+u*1.7
+  const d=r*(1-u)**2*(.22+.94*((i*.37)%1))
+  c.globalAlpha=alpha*pull*Math.sin(u*Math.PI)*.82
+  c.fillStyle=i%4?'#a9eaff':'#ffe6b4'
+  c.fillRect(tip.x+d*Math.cos(theta),tip.y+d*Math.sin(theta),1.6,1.6)
+ }
+ for(let i=0;i<5;i++){
+  const p=place(star[i*20],o,r),lit=gate(i*.2-.014,i*.2+.02,f)
+  const flare=Math.exp(-18*Math.abs(f-i*.2))
+  c.globalAlpha=alpha*lit*gate(.75,.85,a)*(1-gate(3.13,3.77,a))
+  gem(c,p,r*(.028+.045*flare+.064*Math.sin(Math.PI*close)),true)
+ }
+ if(f>0&&f<1){
+  for(let i=1;i<=38;i++){
+   const u=i/38,p=place(locate(star,Math.max(0,f-u*.122)).at,o,r)
+   c.globalAlpha=alpha*(1-u)*.23
+   light(c,p,r*(.124-.084*u),true)
+  }
+ }
+ if(a>=2.72){
+  const flash=gate(2.72,2.83,a)*(1-gate(2.83,3.44,a))
+  c.globalAlpha=alpha*flash*.63
+  light(c,o,r*1.12,true)
+  gem(c,o,r*.18*flash,true)
+  // A faint wave of stardust travels past the silhouette.
+  const wave=gate(2.72,3.54,a)
+  for(let i=0;i<320;i++){
+   const k=i*2.4,v=(i*.73129)%1
+   const radius=r*(.08+wave**.55*(.91+.32*v*v))
+   c.globalAlpha=alpha*flash*(.26+.73*v)
+   c.fillStyle=i%5?'#b4eaff':'#ffe6b4'
+   c.fillRect(o.x+radius*Math.cos(k),o.y+radius*Math.sin(k),1.6,1.6)
+  }
+  c.fillStyle='#abedff'
+  for(let i=0;i<145;i++){
+   const corner=star[(i%5)*20],v=(i*.618)%1
+   const u=gate(0,.52+.48*v,close),theta=i*2.4
+   const p=place(corner,o,r*(1+u*(.42+v)))
+   const d=r*u*.32
+   c.globalAlpha=alpha*(1-u)*(.32+.68*v)
+   c.fillRect(p.x+d*Math.cos(theta),p.y+d*Math.sin(theta),1+v,1+v)
+  }
+ }
+ c.restore()
+}
 function stored(){
  try{
   const a=JSON.parse(localStorage.getItem(key)||'[]')
@@ -125,6 +210,7 @@ export class Memory{
  private approached=false
  private anchor=V(0,0)
  private take(p:Point){
+  this.drawingOffset=scrollY
   this.origin=V(p.x/innerHeight,p.y/innerHeight)
   this.share=this.now;this.available=true;this.offering=false
   this.home.classList.add('ready-to-draw')
@@ -150,6 +236,10 @@ export class Memory{
  private sparkTarget=node('sparkTarget')
  private stroke:number|null=null
  private raised=-1
+ private lastNote=-1
+ private speed=0
+ private lastMove=-1
+ private drawingOffset=0
  private visible=false
  private lookBack=0
  private tail=0
@@ -185,7 +275,7 @@ export class Memory{
   const withinReach=(e:PointerEvent)=>distance(V(e.clientX,e.clientY),this.anchor)<Math.max(54,size()*.109)
   const onScene=(e:PointerEvent)=>e.target===this.home||e.target===this.sparkTarget
   this.home.addEventListener('pointerdown',e=>{
-   if(!onScene(e)||!e.isPrimary||e.button!==0||this.stroke!==null||scrollY>4||document.hidden)return
+   if(!onScene(e)||!e.isPrimary||e.button!==0||this.stroke!==null||document.hidden)return
    if(this.offering&&withinReach(e))this.take(V(e.clientX,e.clientY))
    if(!this.available)return
    e.preventDefault()
@@ -200,7 +290,7 @@ export class Memory{
     if(!this.approached)this.near=0
    }
    if(e.pointerId!==this.stroke)return
-   if(!(e.buttons&1)||document.hidden||scrollY>4||e.clientX<0||e.clientX>=innerWidth||e.clientY<0||e.clientY>=innerHeight){
+   if(!(e.buttons&1)||document.hidden||Math.abs(scrollY-this.drawingOffset)>4||e.clientX<0||e.clientX>=innerWidth||e.clientY<0||e.clientY>=innerHeight){
     this.collect();return
    }
    this.sample(e,false)
@@ -232,7 +322,16 @@ export class Memory{
    this.raw=this.raw.filter((q,i,list)=>q.lift||list[i+1]?.lift||i%2===0||i===list.length-1)
    if(this.raw.length>=512){this.collect();return}
   }
-  if(!lift)this.travel+=d
+  if(!lift){
+   this.travel+=d
+   const elapsed=Math.max(8,e.timeStamp-this.lastMove)
+   this.speed=mix(this.speed,Math.min(1,d*640/elapsed),.32)
+   if(this.now-this.lastNote>.29){
+    ring(e.clientX/innerWidth,Math.round(this.speed*3),.023)
+    this.lastNote=this.now
+   }
+  }else this.speed=0
+  this.lastMove=e.timeStamp
   this.raw.push({...p,t:Math.max(this.now-this.share,(prev?.t??0)+.001),lift})
  }
  private lift(){
@@ -263,6 +362,7 @@ export class Memory{
  }
  reset(){
   this.disarm()
+  this.origin=this.nib=V(0,0);this.speed=0;this.lastNote=-1
   this.heart=false;this.record=[];this.path=[];this.raw=[];this.stage=0;this.share=this.end=-1
   this.available=this.offering=this.approached=false;this.near=0;this.travel=0;this.raised=-1;this.idle=0;this.lookBack=0
   this.updateSave()
@@ -274,7 +374,7 @@ export class Memory{
   this.quote.textContent=this.path.length?'Do you remember this?':msg
  }
  private get duration(){return Math.min(4.8,Math.max(1.62,(this.path.at(-1)?.t||0)*1.06))}
- step(dt:number,j:number,still:boolean,s:number,h:number,pointer:Point,busy:boolean,resting:boolean){
+ step(dt:number,j:number,still:boolean,s:number,h:number,pointer:Point,busy:boolean,resting:boolean,atHome:boolean,readMemory:number){
   this.now+=dt
   if(j!==this.mode&&j===8)this.show=0
   if(j!==0||!resting||busy)this.idle=0
@@ -283,21 +383,29 @@ export class Memory{
   const W=innerWidth,H=innerHeight,m=mobile()
   const home=j===0&&h<.25
   this.visible=home
-  const open=home&&!still&&scrollY<5&&!busy&&!document.hidden
+  const open=home&&atHome&&!still&&!busy&&!document.hidden
   if(!open){this.offering=this.approached=false;this.near=0}
-  if(!open&&this.available)this.collect()
-  if(!home&&this.end<0)this.end=this.now
-  if(open&&s>6.94&&this.end<0)this.stage+=dt
+  if(this.available&&(!open||Math.abs(scrollY-this.drawingOffset)>4))this.collect()
+  if(!home&&this.end<0){
+   this.origin=V(this.nib.x/H,this.nib.y/H)
+   this.end=this.now
+  }
+  if(open&&s>6.94&&this.end<0){
+   const before=this.stage
+   this.stage+=dt
+   if(before<.62&&this.stage>=.62)ring(.47,0,.044)
+   if(before<2.72&&this.stage>=2.72)ring(.56,3,.056)
+  }
   if(this.available){
-   const expired=this.now-this.share>12
    const lifted=this.stroke===null&&this.raised>=0
-   if(expired||(lifted&&this.now-this.raised>.96)||(!this.raw.length&&this.now-this.share>3.6))this.collect()
+   if((lifted&&this.now-this.raised>2.25)||(!this.raw.length&&this.now-this.share>8))this.collect()
   }
   const a=this.stage,age=this.end<0?0:this.now-this.end
   this.pool=gate(.14,1.76,age)
   this.tail=1-gate(1.27,2.24,age)
   this.lookBack=this.saved.length?gate(1.18,2.65,s)*(1-gate(3.03,3.77,s)):0
   this.sparkTarget.hidden=!(open&&a>=3.95&&this.end<0)
+  this.sparkTarget.classList.toggle('prompt',!this.sparkTarget.hidden&&a>4.32&&!this.raw.length)
   if(home&&!still){
    const fade=1-gate(.01,.24,h)
    const active=pointer.x!==4&&open&&Math.abs(pointer.y)<.405
@@ -308,10 +416,14 @@ export class Memory{
    }
    if(this.weight>0){
     this.play=false
-    const offer=gate(2.63,3.97,a)
+    const offer=gate(3.02,3.95,a)
     this.starPos=blend(V(W*(m?.49:.567),H*(m?.522:.455)),V(W*(m?.77:.716),H*(m?.35:.275)),offer)
-    this.extent=Math.min(size()*.205,H*.192)*(1-.67*offer)
-    const point=place(locate(star,gate(.4,2.57,a)).at,this.starPos,this.extent)
+    this.extent=Math.min(size()*(m?.34:.27),H*.24)*(1-.74*offer)*(1+.12*Math.sin(Math.PI*gate(2.72,3.23,a)))
+    const point=place(locate(star,progress(a)).at,this.starPos,this.extent)
+    const cast=gate(.24,.83,a)
+    const from=V(W*(m?.47:.407),H*(m?.354:.49))
+    const wand=blend(from,point,cast)
+    wand.y-=Math.sin(Math.PI*cast)*this.extent*(m?.055:.35)
     const tip=this.raw.at(-1)
     const target=this.available&&tip?V(tip.x*H,tip.y*H):active?V(W*.5+pointer.x*H,(.5-pointer.y)*H):tip?V(tip.x*H,tip.y*H):V(W*.53,H*(m?.538:.49))
     this.anchor=V(W*(m?.5:.55),H*(m?.49:.445)+size()*.011*Math.sin(2.08*a))
@@ -321,13 +433,19 @@ export class Memory{
     if(this.offering){
      this.near=this.approached&&active&&distance(target,this.anchor)<radius?this.near+dt:0
      if(this.near>=.35)this.take(target)
-     else if(a>10.4){
+     else if(a>17){
       this.origin=V(this.anchor.x/H,this.anchor.y/H)
       this.offering=false;this.collect()
      }
     }
     const pull=this.share>=0?1:close*(.24+.76*gate(0,.36,this.near))
-    this.nib=blend(point,blend(this.anchor,target,pull),offer)
+    this.nib=blend(wand,blend(this.anchor,target,pull),offer)
+    this.nib.x+=Math.sin(Math.PI*offer)*this.extent*.48
+    if(this.offering){
+     const hint=Math.sin(Math.PI*gate(5.2,7.6,a))*(1-close)
+     this.nib.x+=hint*radius*.43
+     this.nib.y-=hint*radius*.31
+    }
     const release=this.share<0?0:gate(.08,.84,this.now-this.share)
     if(this.end>=0){
      const last=this.raw.at(-1)||this.origin
@@ -335,10 +453,11 @@ export class Memory{
     }
     this.aim=world(this.nib)
     if(release<.77&&this.end<0)this.arm=this.aim
+    if(this.offering&&active)this.aim=world(blend(this.nib,target,.67))
     else if(this.end>=0&&age<1.4)this.arm=this.aim
     this.spark=gate(.12,.57,a)*(1-this.pool)*fade*(this.offering?.79+.21*Math.sin(a*4.3):1)
     if(this.available&&this.stroke===null&&tip)this.spark*=.35
-    this.joy=gate(.62,1.54,age)*(1-gate(1.54,2.65,age))
+    this.joy=.78*Math.sin(Math.PI*gate(2.72,3.84,a))+gate(.62,1.54,age)*(1-gate(1.54,2.65,age))
    }else if(this.end>=0&&open&&(!active||resting)){
     this.idle+=dt
     if(this.idle>2.3&&this.idle<8.4&&this.heartBeat===0){
@@ -351,9 +470,9 @@ export class Memory{
    }else this.idle=0
   }
   if(j!==4)return
-  this.t+=dt
+  this.t+=dt*readMemory
   this.userProgress=still?1:gate(0,.3,this.t)*Math.max(0,Math.min(1,(this.t-2.14)/this.duration))
-  if(this.path.length&&this.userProgress===1)this.quote.textContent='I do.'
+  if(this.path.length&&this.userProgress===1&&this.quote.textContent!=='I do.')this.quote.textContent='I do.'
   const {tip}=this.recollection()
   if(!still&&this.t>.79&&this.t<(this.path.length?2.35+this.duration:2.08)){
    this.arm=world(tip);this.aim=this.arm
@@ -362,8 +481,13 @@ export class Memory{
  private keepsake(){return V(innerWidth*(mobile()?.689:.742),innerHeight*.244)}
  pose(x:number,y:number,r:number){
   const m=mobile(),a=this.weight
-  const cx=mix(x,innerWidth/innerHeight*(m?-.061:-.151),a)
-  const cy=mix(y,m?.218:.058,a)
+  const windup=Math.sin(Math.PI*gate(.01,.83,this.stage))
+  const recoil=Math.sin(Math.PI*gate(2.72,3.68,this.stage))
+  const follow=progress(this.stage)*Math.PI*2
+  const dx=.021*Math.sin(follow)-.025*windup-.035*recoil
+  const dy=.021*Math.cos(follow)-.021-.028*windup+.014*recoil
+  const cx=mix(x,innerWidth/innerHeight*(m?-.061:-.151)+dx*(m?.45:1),a)
+  const cy=mix(y,(m?.218:.058)+dy*(m?.52:1),a)
   this.receiver=V(innerWidth*.5+cx*innerHeight,(.5-cy)*innerHeight)
   return {cx,cy,r:mix(r,m?.067:.119,a)*(1+.108*this.joy)}
  }
@@ -380,34 +504,6 @@ export class Memory{
  offset(){
   const a=this.still?1:gate(.15,1.16,this.t)
   return {x:mobile()?0:.055*a,y:(mobile()?.075:.145)*a}
- }
- reflect(c:Ink,t:number,age:number,dive:number){
-  const strength=gate(.18,1.18,age)*(1-gate(4.9,7.8,age))*(1-gate(.03,.48,dive))
-  const path=this.trail
-  if(!strength||!path.length||this.still)return
-  const W=innerWidth,H=innerHeight,scale=Math.min(W*.59,H*.38)
-  c.save();c.globalCompositeOperation='lighter'
-  const mid=H*.715
-  const ripple=new Path2D()
-  for(const p of path){
-   const y=mid+p.y*scale*.538
-   const x=.5*W+p.x*scale+scale*.025*Math.sin(y*.34+t*1.77)
-   const wave=y+4*Math.cos(x*.052+t*2.62)
-   if(p.lift)ripple.moveTo(x,wave)
-   else ripple.lineTo(x,wave)
-  }
-  c.globalAlpha=strength*.73;c.strokeStyle='#ffc789';c.lineWidth=1.45
-  c.shadowColor='#ff9529';c.shadowBlur=8;c.stroke(ripple);c.shadowBlur=0
-  for(let i=0;i<172;i++){
-   const p=locate(path,i/171).at,v=i*7.61
-   const row=mid+p.y*scale*.538
-   const x=.5*W+p.x*scale+scale*(.023*Math.sin(row*.34+t*1.77)+.026*Math.cos(v+t))
-   const y=row+4*Math.cos(x*.052+t*2.62)+3*Math.sin(v)
-   c.globalAlpha=strength*(.5+.39*Math.sin(v+2*t))
-   c.fillStyle='#ffbf6d';c.fillRect(x,y,3+Math.cos(v)*2,1.3)
-   if(i%5===0)light(c,V(x,y),9+4*Math.sin(v+t))
-  }
-  c.restore()
  }
  gift(c:Ink,hand:Point,time:number){
   if(time<.6)return
@@ -438,8 +534,29 @@ export class Memory{
    }
    if(this.weight>0){
     c.globalAlpha=this.weight
-    paint(c,star,gate(.4,2.57,this.stage),this.starPos,this.extent,t,true,gate(2.57,3.54,this.stage)*.83,this.pool,this.receiver)
+    paint(c,star,progress(this.stage),this.starPos,this.extent,t,true,gate(2.91,3.81,this.stage)*.83,this.pool,this.receiver)
+    if(this.end<0)birth(c,this.starPos,this.extent,this.stage,this.nib,this.receiver)
     if(this.pool<1)paint(c,this.raw,1,V(0,0),H,t,false,0,this.pool,this.receiver)
+   }
+   if(this.available&&this.raw.length){
+    const last=this.raw.at(-1)!
+    const idle=this.now-this.share-last.t
+    const speed=this.speed*(1-gate(.02,.23,idle))
+    c.save()
+    c.globalCompositeOperation='lighter'
+    for(let i=this.raw.length-1;i>=Math.max(0,this.raw.length-96);i--){
+     const p=this.raw[i],age=this.now-this.share-p.t
+     if(age>.82)break
+     const q=place(p,V(0,0),H)
+     c.globalAlpha=.22*(1-age/.82)
+     light(c,q,8+(1-speed)*10)
+     if(p.lift)break
+    }
+    if(this.stroke!==null){
+     c.globalAlpha=.53
+     light(c,this.nib,33+29*(1-speed))
+    }
+    c.restore()
    }
    if(this.spark>0){
     c.globalAlpha=this.spark
@@ -456,17 +573,20 @@ export class Memory{
    const {span,f,org,r,tip,pos}=this.recollection()
    paint(c,star,f,org,r,t,true,gate(2.04,2.51,this.t))
    if(this.path.length){
-    c.globalAlpha=opacity*(1-.35*gate(this.duration+2.56,this.duration+4,this.t))
-    paint(c,this.path,this.userProgress,pos,span,t)
+    const sky=this.still?1:gate(this.duration+2.32,this.duration+3.45,this.t)
+    c.globalAlpha=opacity
+    paint(c,this.path,this.userProgress,pos,span,t,false,sky)
    }
    if(this.arm)light(c,tip,22)
   }
   if(this.mode===8){
    const a=this.still?12:this.show,u=this.record.length?this.record:this.saved
-   const f=gate(3.42,6.45,a),sky=gate(6.3,8.14,a),m=mobile()
-   const span=Math.min(H*.256,W*.341)
-   paint(c,star,gate(4.68,6.37,a),V(W*(u.length?.61:.455),H*.292),span*.59,t,true,sky)
-   if(u.length)paint(c,u,f,V(W*(m?.274:.35),H*.308),span,t,false,sky)
+   // Leave the two marks in the night sky instead of replaying the drawing again.
+   const span=Math.min(H*.25,W*.34),m=mobile()
+   const appear=gate(2.27,4.35,a)
+   c.globalAlpha=opacity*appear
+   paint(c,star,1,V(W*(u.length?(m?.78:.645):.5),H*(m?.245:.27)),span*.52,t,true,1)
+   if(u.length)paint(c,u,1,V(W*(m?.243:.34),H*(m?.265:.305)),span,t,false,1)
   }
   c.restore()
  }

@@ -18,7 +18,7 @@ Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a
 
 ## Viewing
 
-The creature makes a star, then holds out a spark. Move close and pause briefly, or tap the light, to take it. Press and drag to leave a gold trail. Release to lift the light. A second stroke can start within about a second. Swiping outside the spark still scrolls the page, and every chapter works without a trail. Replay the encounter with the arrow at bottom left. The star at bottom right opens the lab. Quality is available in Index. Reduced motion skips the opening animation and automatic video playback.
+The creature makes a star, then holds out a spark. Move close and pause briefly, or tap the light, to take it. Press and drag to leave a gold trail. Release to lift the light. A second stroke can start within 2.25 seconds. Swiping outside the spark still scrolls the page, and every chapter works without a trail. Replay the encounter with the arrow at bottom left. The star at bottom right opens the lab. Quality is available in Index. Reduced motion skips the opening animation and automatic video playback.
 
 The signature dissolves into the ocean. Hold the water scene to slow the waves. Asya replays a trail with relative timing or recalls a different moment from the visit. The scripted conversation runs locally. To try the optional EchoPath puzzle, drag through blue, release, then touch gold while the echo visits blue. At the end, give the creature a moment to turn and fly away. Moving the pointer can call it back.
 
@@ -34,13 +34,13 @@ The first encounter uses a turn, a blink and a passing wind layer that follows t
 
 ## Motion and navigation
 
-A forward scroll from the ocean to the reel leaves time for the underwater close-up and the pullback. The camera eases through the middle of that shot while the audio bed drops. Scrolling beyond the reel, focusing the controls, choosing Reel in Index or requesting reduced motion bypasses the delay. The page never captures the scroll wheel.
+Short wheel movements let the opening gesture finish. The signature and reflection settle before the next scene. A forward scroll from the ocean to the reel leaves time for the underwater close-up and the pullback. The camera eases through the middle of that shot while the audio bed drops. Scrolling beyond the reel, focusing the controls, choosing Reel in Index or requesting reduced motion bypasses the delay. The page never captures the scroll wheel.
 
 The workshop current and models react to the same project focus. The echo puzzle keeps its camera plane fixed for pointer accuracy. At the end of the visit the companion passes a light to the contact block, looks back, then retreats. Move again after it leaves to bring it back. The contact shortcut reveals the links immediately.
 
 ## Local memory
 
-The light collects up to 512 samples during pressed strokes over at most 12 seconds after you take the spark. Trivial movements are discarded. The trail stays in memory unless the visitor chooses Keep my constellation on this device. The localStorage key av-constellation-v1 holds coordinates relative to the trail bounds, times and stroke breaks. A saved trail appears during the next encounter. Forget saved constellation removes the saved copy. The current session can still show a new trail until reload or replay. The av-met key marks a previous encounter. The site sends no trails to a server.
+The light keeps up to 512 samples, simplifying long paths. You have eight seconds to begin after taking the spark. A held stroke has no timer. Trivial movements are discarded. The trail stays in memory unless the visitor chooses Keep my constellation on this device. The localStorage key av-constellation-v1 holds coordinates relative to the trail bounds, times and stroke breaks. A saved trail appears during the next encounter. Forget saved constellation removes the saved copy. The current session can still show a new trail until reload or replay. The av-met key marks a previous encounter. The site sends no trails to a server.
 
 ## Media
 

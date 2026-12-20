@@ -60,26 +60,34 @@ export class Passage {
  value=0
  first=true
  private beat=0
+ get atHome(){return this.beat===0}
+ clearTrail(){this.resetTrail=true}
  private cursor=new T.Vector2()
  private speed=new T.Vector2()
  private time=0
  private seen=-1
  private resetTrail=true
  private phase=0
- replay(){this.time=0;this.seen=-1;this.resetTrail=true;this.value=0;this.phase=0;this.beat=0}
+ replay(){this.time=0;this.seen=-1;this.resetTrail=true;this.value=0;this.phase=0;this.beat=0;this.speed.set(0,0);this.cursor.set(0,0)}
  tick(dt:number,target:number,still:boolean,moving:boolean,instant:boolean){
+  // Give the signature a readable resting point. The next gesture releases
+  // the lower strokes as rain, even before the full dive is committed.
   if(target<.14)this.beat=0
-  else if(target>=1.41)this.beat=2
-  else if(target>=.32&&target<1.22)this.beat=1
-  else if(this.first)this.beat=target>=.32?1:0
-  const to=still||instant?target:this.beat===0?target*.15:this.beat===1?.94+.082*gate(.47,1.41,target):1.99
+  else if(target>=1.13)this.beat=2
+  else if(target>=.25&&target<=1.02)this.beat=1
+  else if(this.first)this.beat=target>=.25?1:0
+  const lift=gate(.42,1,target),rain=gate(1,1.14,target)
+  const name=.905+.095*lift+.23*rain
+  const to=still||instant?target:this.beat===0?0:this.beat===1?name:1.99
   if(this.first||still||instant)this.value=to
   else {
    const diff=to-this.value
    // Give the mirrored silhouette time to settle before the dive.
    const pause=gate(1.26,1.46,this.value)*(1-gate(1.62,1.78,this.value))
-   const speed=diff<0?1.43:this.value>1.1?.535-.27*pause:.635
-   this.value+=Math.sign(diff)*Math.min(Math.abs(diff)*(1-Math.exp(-dt*13)),dt*(speed+Math.max(0,Math.abs(diff)-.74)*.94))
+   // Crossing the signature covers more screen distance than leaving the reflection.
+   const cross=1-gate(.94,1.22,this.value)
+   const speed=diff<0?1.43-.78*cross:this.value>1.1?.61-.23*pause:.635
+   this.value+=Math.sign(diff)*Math.min(Math.abs(diff)*(1-Math.exp(-dt*13)),dt*(speed+Math.max(0,Math.abs(diff)-.74)*(.94-.72*cross)))
   }
   if(this.first&&target>.1)this.time=8
   this.first=false
@@ -93,7 +101,7 @@ export class Passage {
  }
  pose(aspect:number,clock:number,pointer:T.Vector2,follow:boolean,dt:number,still:boolean){
   const t=this.time,h=this.value,wide=Math.min(aspect,2.15),portrait=aspect<.93
-  const free=1-gate(5.12,6.88,t),exit=gate(.01,.26,h),sweep=gate(.225,.77,h),rest=gate(.73,.95,h)
+  const free=1-gate(5.12,6.88,t),exit=gate(.005,.315,h),sweep=gate(.246,.75,h),rest=gate(.675,.965,h)
   const swim=gate(1.16,1.54,h),sink=gate(1.53,1.78,h)
   const [x,y,r]=fly(t,aspect)
   const float=Math.sin(clock*1.14)
@@ -122,12 +130,20 @@ export class Passage {
   return {cx,cy,radius,flight,orbit}
  }
  record(center:T.Vector2,r:number,dt:number,still:boolean){
+  // Do not connect unrelated poses after a hard cut or a resize.
+  if(Math.hypot(center.x-trail[0].x,center.y-trail[0].y)>.38)this.clearTrail()
   // Advect the train with a constant time lag even at low frame rates.
+  // The large resting silhouette should not travel as a second body behind the head.
+  const taper=still?0:gate(.035,.2,this.value)*(1-gate(.62,.85,this.value))
   for(let i=trail.length-1;i>=0;i--){
    if(!i||this.resetTrail||still)trail[i].set(center.x,center.y,r)
    else {
     const step=dt*43,j=Math.max(0,i-step),whole=Math.floor(j)
     trail[i].lerpVectors(trail[whole],trail[whole+1],j-whole)
+    if(taper>0||trail[i].z>r*1.6){
+     const limit=r*(1.15-.95*gate(0,22,i))
+     trail[i].z=Math.min(trail[i].z,r*1.6,blend(.2,limit,taper))
+    }
    }
   }
   this.resetTrail=false

@@ -3,6 +3,9 @@
 #reel{overflow:clip;justify-content:flex-end;background:none;padding:9vh 6vw}
 #reel .frame{position:absolute;width:72%;left:0;top:0;height:100%;mask-image:radial-gradient(ellipse 66% 56% at 36% 48%,black 41%,#000b 67%,transparent 97%)}
 #reel .frame video{width:100%;height:100%;object-fit:cover;object-position:48% 50%;filter:saturate(.85) contrast(1.08)}
+@media(min-width:761px){
+ #reel .frame video{mask-image:linear-gradient(transparent,black 10% 86%,transparent)}
+}
 #reel .copy{width:37%;position:relative;z-index:1;text-shadow:0 2px 18px #000}
 #reel h3{font-size:min(5.65vw,10vh);line-height:1.05}#reel .line{font-size:14px;margin-right:17px}
 #cinema{padding:0;width:min(94vw,146svh);overflow:visible;background:#000;border:none}
@@ -106,24 +109,10 @@
 #keep,#freeze{font:11px/1.55 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em;color:#ffdead;padding:10px}
 #keep{margin-top:14px}
 #freeze{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);touch-action:none;user-select:none;white-space:nowrap;color:#caedff}
-#fragments{position:absolute;inset:0;pointer-events:none}
-#fragments a{position:absolute;display:grid;place-items:center;width:clamp(48px,5.1vw,90px);aspect-ratio:1;pointer-events:auto;filter:drop-shadow(0 0 13px #966cce69);transition:scale .5s}
-#fragments a:nth-child(1){left:51%;top:19%}
-#fragments a:nth-child(2){right:5%;top:27%}
-#fragments a:nth-child(3){left:50%;top:55%}
-#fragments i{border-radius:50%;display:grid;place-items:center;width:100%;height:100%;font:400 clamp(16px,1.7vw,31px) Bodoni,serif;letter-spacing:-.1em;color:#d4e3ff;background:radial-gradient(ellipse at 33% 17%,#ebecff6b,transparent 20%),radial-gradient(closest-side,#240b3844,#4d367551 72%,#e4acff88 97%,transparent);opacity:.51;transition:opacity .4s}
-#fragments a:hover,#fragments a:focus-visible{scale:1.48}
-#fragments a:hover i,#fragments a:focus-visible i{opacity:1}
-#fragments a:nth-child(2) i{background:radial-gradient(closest-side,#1646aa17 64%,#c3e0ff87 97%,transparent),var(--ocean-shot) center/cover}
-#fragments a:nth-child(3) i:before{content:'';width:5%;height:14%;background:#ffeaba;box-shadow:.28em 0 #ffeaba,0 0 11px 2px #ffa463;border-radius:50%;transform:translateX(-.12em)}
 #keep:disabled{opacity:.7}
 @media(max-width:760px){
 
  #keep,#freeze{font-size:9px}
- #fragments a{width:36px}
- #fragments a:nth-child(1){left:6%;top:11%}
- #fragments a:nth-child(2){right:5%;top:19%}
- #fragments a:nth-child(3){left:4%;top:29%}
  #keep{margin-top:8px}
  #contact:has(#keep:not([hidden])){padding-bottom:11.5svh}
 }
@@ -138,7 +127,7 @@
 #freeze:hover,#freeze:focus-visible{opacity:1}
 #home,header,.painting,#foam,html.drawing-light *{-webkit-user-select:none;user-select:none}
 #home.ready-to-draw,html.drawing-light *{cursor:crosshair}
-#sparkTarget{position:absolute;left:55%;top:44.5%;width:max(108px,21.8vmin);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;cursor:crosshair}
+#sparkTarget{position:fixed;left:55%;top:44.5%;width:max(108px,21.8vmin);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;touch-action:none;cursor:crosshair}
 @media(max-width:760px){#sparkTarget{left:50%;top:49%}}
 /* Quick access to the work, with an independent reading order on phones. */
 body:has(dialog[open]){overflow:hidden}
@@ -225,4 +214,32 @@ header::after{content:"";position:absolute;inset:0 0 -17px;z-index:-1;pointer-ev
  .afg-btn{padding-top:max(169px,44svh);gap:9px}
  .afg-btn small{font-size:9px}
  .keys{bottom:2%}
+}
+
+#reel .copy .line,#asya .copy .line,#remember,#contact .social>*{display:inline-flex;align-items:center;min-height:40px}
+#remember{display:flex;justify-content:center}
+#remember[hidden]{display:none}
+#barrel{color:#ffdcab}
+@media(pointer:coarse){
+ #reel .copy .line,#asya .copy .line,#remember,#contact .social>*{min-height:44px}
+}
+
+#sparkTarget span{position:absolute;top:91%;left:50%;transform:translateX(-50%);white-space:nowrap;
+ font:500 clamp(13px,1.04vw,16px) Manrope,sans-serif;letter-spacing:.025em;color:#ffe1b4;
+ pointer-events:none;opacity:0;transition:opacity .28s;text-shadow:0 2px 9px #02060d}
+#sparkTarget.prompt span{opacity:1;transition-duration:.65s}
+#home:has(#sparkTarget:not([hidden])) .bottom a:not(:focus-visible):not(:hover){opacity:.58}
+.bottom a{transition:opacity .45s}
+@media(max-height:720px) and (max-width:760px){
+ #reel .frame{height:35svh;top:1%}
+ #reel{padding-block:36svh 5svh}
+ #reel .copy p{font-size:14px;line-height:1.45;margin-block:12px}
+ #reel h3{font-size:10.4vw}
+}
+
+@media(prefers-reduced-motion:no-preference){
+ .cinema #intro{min-height:68svh}
+ /* Keep the title and hold target in the same frame as the WebGL horizon. */
+ .cinema .waterName{position:fixed;inset:33svh 0 auto;pointer-events:none}
+ .cinema #freeze{position:fixed;bottom:9svh}
 }
