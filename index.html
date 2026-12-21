@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arkadiy Vuta — Software Developer</title><meta name="description" content="An interactive portfolio of water simulation, AI companions and cooperative games by Arkadiy Vuta, developer of ArkForge.">
+<title>Arkadiy Vuta — Software Developer</title><meta name="description" content="An interactive portfolio of water simulation, AI companions, game engines and cooperative games by Arkadiy Vuta, developer of ArkForge.">
 <link rel="stylesheet" href="./site.css"><link rel="stylesheet" href="./chapters.css"></head>
 <body class="quiet">
 <canvas id="motes" aria-hidden="true"></canvas><canvas id="sky" aria-hidden="true"></canvas><div id="veil"></div>
@@ -8,18 +8,19 @@
 <div class="controls"><button id="sound" aria-pressed="true"><i></i><i></i><i></i><i></i><i></i><span>Sound on</span></button><button id="menu" aria-expanded="false" aria-controls="links">Index <b>+</b></button></div></header>
 <dialog id="links" hidden aria-label="Project index">
 <div class="folio">
- <div class="mast"><small>Arkadiy Vuta &nbsp; / &nbsp; 01 — 09</small><h2>Project index</h2>
+ <div class="mast"><small>Arkadiy Vuta &nbsp; / &nbsp; 01 — 10</small><h2>Project index</h2>
  <div class="shortcuts"><a href="#intro">Introduction</a><a href="#reel">Reel</a><a href="#about">About</a><a href="#contact">Contact</a><button id="quickCV">Résumé ↓</button></div>
  <div class="prefs"><button id="quality">Quality · Auto</button><button id="credits">Sound credits</button></div></div>
  <div class="shelf"><div class="entry"><a class="project" href="#water" ><small>01</small><span>Watershed<em>UE5 · Water simulation</em></span></a><a class="direct" href="https://www.fab.com/listings/56f20650-84af-4917-a3c4-9d3157a9498b" aria-label="Watershed · Fab">Fab ↗</a></div>
 <div class="entry"><a class="project" href="#asya" ><small>02</small><span>Asya<em>Python · SQLite · Azure</em></span></a><a class="direct" href="https://t.me/heyasyatut/3" aria-label="Asya · Video">Video ↗</a></div>
-<div class="entry"><a class="project" href="#wash" ><small>03</small><span>Car Wash Crew<em>UE5 · Co-op game</em></span></a><a class="direct" href="https://store.steampowered.com/app/5585990/Car_Wash_Crew/" aria-label="Car Wash Crew · Steam">Steam ↗</a></div>
-<div class="entry"><a class="project" href="#more" data-study="0"><small>04</small><span>The Quire<em>Desktop · Shared workspace</em></span></a><a class="direct" href="https://thequire.app/" aria-label="The Quire · Website">Website ↗</a></div>
-<div class="entry"><a class="project" href="#more" data-study="1"><small>05</small><span>Fake Interior Pro v2<em>UE5 · Window parallax</em></span></a><a class="direct" href="https://www.fab.com/sellers/ArkForge" aria-label="Fake Interior Pro v2 · Fab">Fab ↗</a></div>
-<div class="entry"><a class="project" href="#more" data-study="2"><small>06</small><span>EchoPath<em>UE5 · Action replay</em></span></a><a class="direct" href="https://www.fab.com/sellers/ArkForge" aria-label="EchoPath · Fab">Fab ↗</a></div>
-<div class="entry"><a class="project" href="https://repirk.github.io/quoridor/" ><small>07</small><span>Quoridor<em>C# · WebAssembly</em></span></a><a class="direct" href="https://github.com/REPIRK/quoridor" aria-label="Quoridor · Code">Code ↗</a></div>
-<div class="entry"><a class="project" href="https://github.com/REPIRK/kelvin" ><small>08</small><span>Kelvin<em>Rust · Windows</em></span></a><a class="direct" href="https://github.com/REPIRK/kelvin/blob/main/src/fans.rs" aria-label="Kelvin · Code">Code ↗</a></div>
-<div class="entry"><a class="project" href="https://github.com/REPIRK/Modular-Mechanics-Toolkit-UE5" ><small>09</small><span>Mechanics Toolkit<em>C++ · Unreal Engine</em></span></a><a class="direct" href="https://github.com/REPIRK/Modular-Mechanics-Toolkit-UE5/blob/main/Private/SandboxBuildingComponent.cpp" aria-label="Mechanics Toolkit · Code">Code ↗</a></div></div>
+<div class="entry"><a class="project" href="#vzn"><small>03</small><span>VZN<em>Rust · Bevy · Game engine</em></span></a><button class="direct" id="indexFilm" aria-label="VZN trailer">Film ↗</button></div>
+<div class="entry"><a class="project" href="#wash" ><small>04</small><span>Car Wash Crew<em>VZN · Co-op game</em></span></a><a class="direct" href="https://store.steampowered.com/app/5585990/Car_Wash_Crew/" aria-label="Car Wash Crew · Steam">Steam ↗</a></div>
+<div class="entry"><a class="project" href="#more" data-study="0"><small>05</small><span>The Quire<em>Desktop · Shared workspace</em></span></a><a class="direct" href="https://thequire.app/" aria-label="The Quire · Website">Website ↗</a></div>
+<div class="entry"><a class="project" href="#more" data-study="1"><small>06</small><span>Fake Interior Pro v2<em>UE5 · Window parallax</em></span></a><a class="direct" href="https://www.fab.com/sellers/ArkForge" aria-label="Fake Interior Pro v2 · Fab">Fab ↗</a></div>
+<div class="entry"><a class="project" href="#more" data-study="2"><small>07</small><span>EchoPath<em>UE5 · Action replay</em></span></a><a class="direct" href="https://www.fab.com/sellers/ArkForge" aria-label="EchoPath · Fab">Fab ↗</a></div>
+<div class="entry"><a class="project" href="https://repirk.github.io/quoridor/" ><small>08</small><span>Quoridor<em>C# · WebAssembly</em></span></a><a class="direct" href="https://github.com/REPIRK/quoridor" aria-label="Quoridor · Code">Code ↗</a></div>
+<div class="entry"><a class="project" href="https://github.com/REPIRK/kelvin" ><small>09</small><span>Kelvin<em>Rust · Windows</em></span></a><a class="direct" href="https://github.com/REPIRK/kelvin/blob/main/src/fans.rs" aria-label="Kelvin · Code">Code ↗</a></div>
+<div class="entry"><a class="project" href="https://github.com/REPIRK/Modular-Mechanics-Toolkit-UE5" ><small>10</small><span>Mechanics Toolkit<em>C++ · Unreal Engine</em></span></a><a class="direct" href="https://github.com/REPIRK/Modular-Mechanics-Toolkit-UE5/blob/main/Private/SandboxBuildingComponent.cpp" aria-label="Mechanics Toolkit · Code">Code ↗</a></div></div>
  <button class="dismiss" autofocus aria-label="Close index">×</button>
 </div></dialog>
 <dialog id="desk" aria-label="The Quire workspace"><form method="dialog"><button autofocus aria-label="Close preview">×</button></form>
@@ -35,13 +36,39 @@
 <div class="copy"><small>01 &nbsp; / &nbsp; In engine</small><h3>Every litre counts.</h3><p>I built one water simulation for waterfalls, oceans and even the water inside a barrel.</p><p>Puncture the barrel and the stream can put out a fire. As the water level drops, the stream falls short.</p><button class="line" id="barrel">Watch the barrel test ↗</button> <a class="line" href="https://www.fab.com/listings/56f20650-84af-4917-a3c4-9d3157a9498b">Explore on Fab ↗</a> <button class="line" data-note="water">How it works +</button><button class="line" id="watch">Full reel ↗</button><button class="line" id="pauseReel">Pause Ⅱ</button></div></section>
 <section id="asya"><div class="copy"><small>02 &nbsp; / &nbsp; Telegram · Python · Azure</small><h2>Asya</h2><p>I built a Telegram companion that remembers details across conversations. Send a photo, leave a voice message or ask her to keep a note.</p><a class="line" href="https://t.me/heyasyabot">Meet Asya ↗</a><button class="line" data-note="asya">Try a dialogue +</button><a class="line" href="https://t.me/heyasyatut/3">Watch clip ↗</a></div>
 <div class="memory"><q id="recall"></q><button id="remember" hidden>Replay ↻</button></div></section>
+<section id="vzn" aria-labelledby="vznTitle">
+ <div class="engine">
+  <div class="engineTitle">
+   <h2 id="vznTitle" aria-label="VZN"><svg viewBox="0 0 400 100" fill="currentColor" aria-hidden="true"><path d="M0 0H22L65 84 111 0H116L61 100H53ZM147 0H252L174 95H252V100H144L222 5H147ZM289 100V0H295L395 74V0H400V100H395L294 25V100Z"/></svg></h2>
+   <small>03 &nbsp; / &nbsp; Game engine</small><small>Rust · Bevy · MCP</small>
+  </div>
+  <div class="city">
+   <img src="./assets/vzn-poster.jpg" alt="A city of floating towers at sunset" loading="lazy" width="1920" height="816">
+   <video muted playsinline preload="none" src="./assets/vzn.mp4" aria-label="VZN bridge recording"></video>
+   <button id="lightBridge" aria-label="Play recorded demo — Light the bridge"><span>Light the bridge</span><b aria-hidden="true">↵</b></button>
+  </div>
+  <div class="engineFooter">
+   <p>I built VZN so AI agents can edit a running game and test their changes.</p>
+   <div class="engineLinks">
+    <button class="line" id="watchVzn"><svg viewBox="0 0 12 14" width="10" height="12" aria-hidden="true"><path fill="currentColor" d="M1 0L12 7 1 14Z"/></svg>Watch film <small>00:50</small></button>
+    <button class="line" data-note="vzn">How it works +</button>
+    <a class="line" href="#wash">Car Wash Crew ↓</a>
+   </div>
+  </div>
+ </div>
+</section>
 <section id="wash"><div class="window"><video muted loop playsinline preload="metadata" aria-label="Car Wash Crew gameplay" poster="./assets/car.jpg" src="./assets/carwash.mp4"></video><canvas id="foam" aria-hidden="true"></canvas><i class="meniscus" aria-hidden="true"></i></div>
-<div class="copy"><small>03 &nbsp; / &nbsp; Solo developer · In development</small><h2>Car Wash Crew</h2><p>One bay, a bucket and a hose. Run a roadside car wash with up to three friends, split jobs and build new bays by hand.</p><a class="line" href="https://store.steampowered.com/app/5585990/Car_Wash_Crew/">View on Steam ↗</a><button class="line" data-note="wash">Behind the game +</button></div><button id="rewash" hidden>Wash again ↻</button><button id="rinse">Skip wash ↗</button></section>
+<div class="copy"><small>04 &nbsp; / &nbsp; Solo developer · In development</small><h2>Car Wash Crew</h2><p>One bay, a bucket and a hose. Run a roadside car wash with up to three friends, split jobs and build new bays by hand.</p><a class="line" href="https://store.steampowered.com/app/5585990/Car_Wash_Crew/">View on Steam ↗</a><button class="line" data-note="wash">Behind the game +</button> <a class="line" href="#vzn">Built with VZN ↑</a></div><button id="rewash" hidden>Wash again ↻</button><button id="rinse">Skip wash ↗</button></section>
 <section id="more" aria-label="More work"></section>
 <section id="about"><div id="drafts" aria-hidden="true"><figure><img alt="" src="./assets/water.jpg"><figcaption>Watershed &nbsp; / &nbsp; Unreal Engine</figcaption></figure><figure><pre></pre><figcaption>First contact &nbsp; / &nbsp; Vertex shader</figcaption></figure><figure><img alt="" src="./assets/car.jpg"><figcaption>Car Wash Crew &nbsp; / &nbsp; Gameplay</figcaption></figure></div><div class="copy"><small>About &nbsp; / &nbsp; Arkadiy Vuta</small><h3>When does it feel alive?</h3><p>I’m Arkadiy. I wanted to see if a cloud of particles could make someone pause and reach back.</p><p>That’s what keeps me writing code. A few rules about water, memory or movement, and suddenly I’m curious what happens next.</p><p>I study in Germany, make games and publish Unreal Engine tools as ArkForge.</p><a class="line" href="https://REPIRK.github.io/quoridor/">Play Quoridor ↗</a><a class="line" href="./assets/Arkadiy-Vuta.pdf" download="Arkadiy-Vuta.pdf">Download résumé ↓</a></div></section>
 <section id="contact"><div><div id="lastStar"></div><p class="bye">Thanks for staying.</p><h2><a href="mailto:vutaarkadii@gmail.com">vutaarkadii@gmail.com</a></h2>
 <div class="social"><button id="copy">Copy email</button><a href="https://t.me/KRI14159">Telegram ↗</a><a href="https://github.com/REPIRK">GitHub ↗</a><a href="https://www.fab.com/sellers/ArkForge">Fab ↗</a><a href="https://store.steampowered.com/developer/ArkForge">Steam ↗</a></div><button id="keep" hidden></button></div><a class="up" href="#home">Back to the stars ↑</a></section>
 </main>
+<dialog id="vznFilm" aria-label="VZN trailer">
+ <form method="dialog"><button autofocus aria-label="Close VZN trailer">×</button></form>
+ <div></div>
+ <footer><button data-cue="0">City</button><button data-cue="16.7">Bridge</button><button data-cue="36.67">Car Wash Crew</button></footer>
+</dialog>
 <dialog id="cinema"><form method="dialog"><button aria-label="Close film">×</button></form><div></div><div><button class="shot" data-time="0">Falls</button><button class="shot" data-time="6">Ocean</button><button class="shot" id="barrelCue" data-time="9.35">Barrel & fire</button><button class="shot" data-time="19.15">Underwater</button></div></dialog>
 <dialog id="notes"><form method="dialog"><button aria-label="Close">×</button></form><div></div></dialog>
 <aside hidden><button id="closeLab" aria-label="Close">×</button><small>Particle lab</small><label>Gravity<input type="range" min="0" max="2" value="1" step=".02"></label><label>Flow<input type="range" min=".05" max="3" value="1" step=".05"></label><label>Density<input type="range" min="4000" max="55000" value="55000"></label></aside>

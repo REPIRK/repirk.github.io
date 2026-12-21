@@ -1,3 +1,4 @@
+import {CONTACT} from './chapter'
 import {gate} from './passage'
 import {touch,ring} from './sound'
 type Point={x:number,y:number}
@@ -376,10 +377,10 @@ export class Memory{
  private get duration(){return Math.min(4.8,Math.max(1.62,(this.path.at(-1)?.t||0)*1.06))}
  step(dt:number,j:number,still:boolean,s:number,h:number,pointer:Point,busy:boolean,resting:boolean,atHome:boolean,readMemory:number){
   this.now+=dt
-  if(j!==this.mode&&j===8)this.show=0
+  if(j!==this.mode&&j===CONTACT)this.show=0
   if(j!==0||!resting||busy)this.idle=0
   this.mode=j;this.still=still;this.arm=this.aim=null;this.weight=0;this.joy=0;this.play=true;this.spark=0
-  if(j===8)this.show+=dt
+  if(j===CONTACT)this.show+=dt
   const W=innerWidth,H=innerHeight,m=mobile()
   const home=j===0&&h<.25
   this.visible=home
@@ -579,7 +580,7 @@ export class Memory{
    }
    if(this.arm)light(c,tip,22)
   }
-  if(this.mode===8){
+  if(this.mode===CONTACT){
    const a=this.still?12:this.show,u=this.record.length?this.record:this.saved
    // Leave the two marks in the night sky instead of replaying the drawing again.
    const span=Math.min(H*.25,W*.34),m=mobile()

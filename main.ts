@@ -1,3 +1,5 @@
+import {VZN,WASH,WORKSHOP,ABOUT,CONTACT} from './chapter'
+import {mountVzn} from './vzn'
 import {Passage,signature,trail,gate} from './passage'
 import {surfaceGrid} from './swell'
 import {Memory} from './constellation'
@@ -321,6 +323,11 @@ catalog.addEventListener('click',e=>{
  if(hit===catalog||hit.closest('a,button')){
   const study=hit.closest<HTMLElement>('[data-study]')?.dataset.study
   menu(false)
+  if(hit.closest('#indexFilm')){
+   $('#vzn').scrollIntoView({behavior:'instant'})
+   $('#watchVzn').focus({preventScroll:true})
+   $('#watchVzn').click()
+  }
   if(study!==undefined)document.querySelectorAll<HTMLButtonElement>('.afg-btn')[Number(study)].click()
  }
 })
@@ -346,7 +353,8 @@ $('#copy').onclick=async()=>{
 const notes={
 water:['Watershed','A hole near the bottom of a full barrel sends water much farther than the same hole near the surface. The important quantity is the height of water above the opening.','I use the changing water level to drive the jet. The escaping volume can enter another container or interact with fire. That links an effect you can see to a quantity the game can use.'],
 asya:['One conversation','I originally planned separate steps for text, images and memory. Now a single model call produces both the reply and a decision about what to remember. A fallback handles outages.','Asya runs on Azure using Python, aiogram and SQLite. She supports Russian and English. The light in this scene replays a brief trail from first contact, if you left one. It stays on this device and sends nothing to the bot.'],
-wash:['One shift','The ticket tells the crew what needs doing. One person can tackle the mud while another applies foam or handles the next order. Working alone means planning that same sequence yourself.','I’m developing the game solo. Earnings go into equipment and additional wash bays, giving the crew more ways to divide the work. The game supports online and LAN co-op.']}
+vzn:['Light the bridge','I connected AI agents to VZN through the Model Context Protocol (MCP). An agent can inspect the scene, place objects and see the result while the game runs.','In this recording, the agent placed 16 lights along the bridge. I added the prompt in the edit. A separate automated playtest checked that the player could cross.','I also use VZN to build Car Wash Crew, a co-op game for up to four players.'],
+wash:['One shift','The ticket tells the crew what needs doing. One person can tackle the mud while another applies foam or handles the next order. Working alone means planning that same sequence yourself.','I’m developing the game solo in VZN. Earnings go into equipment and additional wash bays, giving the crew more ways to divide the work. The game supports online and LAN co-op.']}
 document.querySelectorAll<HTMLElement>('[data-note]').forEach(el=>el.onclick=()=>{
  const [title,...parts]=notes[el.dataset.note as keyof typeof notes]
  $('#notes div').innerHTML='<h3>'+title+'</h3>'+parts.map(x=>'<p>'+x+'</p>').join('')
@@ -384,7 +392,9 @@ cinemaCues()
 function cinemaCues(){
  document.querySelectorAll<HTMLButtonElement>('.shot').forEach(btn=>btn.onclick=()=>{movie.currentTime=Number(btn.dataset.time);movie.play().catch(()=>{})})
 }
-const vids=Array.from(document.querySelectorAll('video'))
+const conserveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
+mountVzn(conserveData)
+const vids=Array.from(document.querySelectorAll<HTMLVideoElement>('#reel video, #wash video'))
 const movie=vids[0],cinema=$<HTMLDialogElement>('#cinema'),frameBox=$('#reel .frame')
 const resumeFilm=$('#pauseReel')
 function labelFilm(){resumeFilm.textContent=movie.paused?'Play ▷':'Pause Ⅱ'}
@@ -405,7 +415,6 @@ $('#credits').onclick=()=>{
 $('#drafts pre').textContent=passageVertex.trim().split('\n').slice(2,12).join('\n')
 const paused=new WeakSet<HTMLVideoElement>()
 let movieInView=false,washInView=false,reelReady=false
-const conserveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
 function playback(v:HTMLVideoElement,on:boolean){
  on=on&&!document.hidden
  const active=on?'yes':'no'
@@ -573,7 +582,7 @@ function clean(){$('#rewash').hidden=false;glass.style.opacity='0';
 }
 foam.style.transition='opacity 1.25s'
 function rub(e:PointerEvent){
- if(wipes===999||mode!==5)return
+ if(wipes===999||mode!==WASH)return
  const r=foam.getBoundingClientRect(),x=(e.clientX-r.left)*1050/r.width,y=(e.clientY-r.top)*780/r.height
  wipe(x,y,120)
  recent.push({x,y,t:washClock})
@@ -846,14 +855,14 @@ function frame(now:number){
  }
  if(j!==3)bypassDive=false
  if(entering){
-  if(mode===8)directContact=false
+  if(mode===CONTACT)directContact=false
   old=[sea,water];stamp=now;mode=j;landscape(j)
   // Prepare the first frame while the previous chapter is still visible.
   if(!still&&!conserveData){
    if(j===2)movie.preload='auto'
-   if(j===4)vids[1].preload='auto'
+   if(j===VZN)vids[1].preload='auto'
   }
-  if(j===8){departure=0;farewell=0;returnFlight=0;called=false}
+  if(j===CONTACT){departure=0;farewell=0;returnFlight=0;called=false}
   if(j>0){met=true}
  }
  const progress=offset/innerHeight
@@ -922,13 +931,14 @@ function frame(now:number){
  reelCopy.style.translate=uncover>0&&uncover<1?'0 '+(1-uncover)*18+'px':''
  const ready=uncover>=.24
  if(ready!==reelReady){reelReady=ready;syncReel()}
- const pct=offset<boxes[7]?sectionProgress(6)-1:sectionProgress(7)
+ const pct=offset<boxes[ABOUT]?sectionProgress(WORKSHOP)-1:sectionProgress(ABOUT)
  if(Math.abs(pct)<1.2)drawings.style.setProperty('--offset',String(still?0:pct))
  U.spill.value=+crossingFilm
- const washProgress=(offset-boxes[5])/Math.max(1,boxes[5]-boxes[4])
- const workshop=(offset-boxes[6])/Math.max(1,boxes[6]-boxes[5])
+ const leavingAsya=sectionProgress(4)-1
+ const washProgress=sectionProgress(VZN)-1
+ const workshop=sectionProgress(WASH)-1
  if((washProgress>-1.16&&workshop<.22)||entering)windshield(washProgress,workshop,mob,still)
- const releaseMemory=still?0:gate(-.996,mob?-.842:-.68,washProgress)
+ const releaseMemory=still?0:gate(-.996,mob?-.842:-.68,leavingAsya)
  // Keep the 3D hand attached to the translated canvas during the handoff.
  if(j===4&&(releaseMemory>0||readMemory<1)){
   if(releaseMemory>=1||readMemory<.8)memory.arm=memory.aim=null
@@ -940,7 +950,7 @@ function frame(now:number){
  }
  const memoryAlpha=readMemory*(1-releaseMemory)
  memories.style.opacity=String(memoryAlpha)
- if(j===5&&wipes<999){
+ if(j===WASH&&wipes<999){
   if(still||washProgress>.31||washClock>12)clean()
   else help(dt,gate(-.48,-.25,washProgress)*(1-gate(-.96,-.71,workshop)))
  }
@@ -970,17 +980,17 @@ function frame(now:number){
  attention=Math.max(0,attention-dt*(moving?6:1))
  const interest=gate(.06,.92,attention)*(1-gate(1.54,1.9,attention))*(1-memory.doze)
  scan.lerp(focusPoint,1-Math.exp(-dt*4.8))
- const focus=(j===0&&h<.1)||j===8
+ const focus=(j===0&&h<.1)||j===CONTACT
  const auto=focus&&!met&&!still&&s>6.12&&memory.weight<.08
  // A pointer left over a film control must not draw an arm across the email.
- const nearFarewell=j!==8||(age<farewell&&pointer.y>-.06)
+ const nearFarewell=j!==CONTACT||(age<farewell&&pointer.y>-.06)
  const cursor=focus&&nearFarewell&&active&&(held||idle<5)&&s>5.75&&!still&&(!memory.weight||memory.play)
  if(grabbing&&!held)release=0
  grabbing=j===0&&held&&cursor&&!memory.giving
  grip+=((grabbing?1:0)-grip)*(1-Math.exp(-dt*4))
  release+=dt
  const loop=focus&&j===0&&!still?Math.sin(Math.min(1,release/1.95)*Math.PI):0
- if(j===8&&!still){
+ if(j===CONTACT&&!still){
   const before=farewell
   farewell+=dt
   if(before<2.19&&farewell>=2.19)touch(0)
@@ -991,7 +1001,7 @@ function frame(now:number){
  }
  const lab=!$('aside').hidden
  let cx=0,cy=.048,sz=Math.min(.132,aspect*.2)
- if([4,7].includes(j)){cx=mob?0:aspect*.227;cy=mob?(j===4?.276:.228):.07;sz*=mob?.78:.9}
+ if([4,ABOUT].includes(j)){cx=mob?0:aspect*.227;cy=mob?(j===4?.276:.228):.07;sz*=mob?.78:.9}
  const pose=story.pose(aspect,clock,pointer,cursor&&j===0,dt,still)
  U.wind.value=firstAct&&!still?pose.flight:0;U.journey.value=h;U.orbit.value=pose.orbit
  const hush=gate(.28,.435,U.dive.value)*(1-gate(.67,.91,U.dive.value))
@@ -999,7 +1009,7 @@ function frame(now:number){
  const sweep=still?0:j===0?gate(3.4,4.54,s)-2*gate(4.54,4.97,s)+gate(4.97,6.21,s):0
  const throughGlass=still?0:gate(-.89,-.56,washProgress)*(1-gate(-.56,-.17,washProgress))
  const leaving=still?0:gate(-.95,-.62,workshop)*(1-gate(-.62,-.13,workshop))
- const lastFlight=j===8&&!still?gate(6.31,7.15,departure)*(1-gate(7.63,8.96,departure)):0
+ const lastFlight=j===CONTACT&&!still?gate(6.31,7.15,departure)*(1-gate(7.63,8.96,departure)):0
  const position=firstAct?(mob?pose.cx*4:pose.cx*1.33):U.center.value.x*2/aspect
  const air=crossing+(ocean&&!still?hush*.17:0)+throughGlass*.235+leaving*.21+lastFlight*.18
  drift(ocean?U.dive.value*1.6-.8:position,air,firstAct&&!still?h:0,
@@ -1046,9 +1056,9 @@ function frame(now:number){
   const path=memory.offset()
   cx+=path.x*readMemory;cy+=path.y*readMemory
   sz*=mob?.74:.82
-  const handoff=still?0:gate(-.98,-.5,washProgress)
+  const handoff=still?0:gate(-.98,-.5,leavingAsya)
   if(mob){
-   const retreat=still?0:gate(-1,-.77,washProgress)
+   const retreat=still?0:gate(-1,-.77,leavingAsya)
    cx+=aspect*.466*retreat
    cy+=.063*retreat-.414*gate(.34,1,handoff)
    sz*=1-.94*retreat
@@ -1062,8 +1072,8 @@ function frame(now:number){
  const back=gate(0,1.44,returnFlight)
  const away=back+.51*gate(2.53,4.59,departure)+.49*gate(6.43,9.04,departure)
  const turn=gate(4.32,4.92,departure)*(1-gate(5.84,6.56,departure))
- if(j>=7)contactDetails.style.opacity=String(still||directContact?1:gate(.18,.84,pct))
- if(j===8){
+ if(j>=ABOUT)contactDetails.style.opacity=String(still||directContact?1:gate(.18,.84,pct))
+ if(j===CONTACT){
   lastStar.style.opacity=String(still?1:gate(1.92,2.27,farewell))
   const arc=Math.sin(away*Math.PI)
   cy=.106+away*.218+.014*Math.sin(clock)+.105*arc-.039*turn
@@ -1072,15 +1082,16 @@ function frame(now:number){
   U.wind.value=still?0:Math.max(gate(6.31,7.15,departure)*(1-gate(7.63,8.96,departure)),Math.sin(back*Math.PI))*.79
   if(cursor&&departure<1.96){cx+=pointer.x*.17*(1-back);cy+=pointer.y*.12*(1-back)}
  }
- if(j===5){
+ if(j===VZN)sz=0
+ if(j===WASH){
   const release=still?0:gate(-.9,-.49,workshop)
   cx=aspect*(mob?.437:.24-.25*Math.sin(Math.PI*release))
   cy=mob?.185-.472*release:.046+.248*Math.sin(release*2.5)
   sz*=.009+(mob?.166:.27)*release
   U.wind.value=(mob?.24:.69)*Math.sin(release*Math.PI)
  }
- const studyOpen=j===6&&!!document.querySelector('.afg-details[data-open=true]')
- if(j===6){
+ const studyOpen=j===WORKSHOP&&!!document.querySelector('.afg-details[data-open=true]')
+ if(j===WORKSHOP){
   const hovered=document.querySelector('#more .afg-btn:is(:hover,:focus-visible)')
   const station=hovered?Array.prototype.indexOf.call(hovered.parentElement!.children,hovered)-1:Math.sin(clock*.43)
   cx=mob?aspect*(.27-.036*station):station*aspect*.301
@@ -1097,8 +1108,8 @@ function frame(now:number){
    sz*=document.querySelector('#more .rooms:not([hidden])')?0:mob?.55:.86
   }
  }
- if(j===7){cx=mob?0:aspect*.22;cy=mob?.244:.035;sz*=mob?.79:.91}
- if(!still&&j===7){
+ if(j===ABOUT){cx=mob?0:aspect*.22;cy=mob?.244:.035;sz*=mob?.79:.91}
+ if(!still&&j===ABOUT){
   const leaf=gate(-.54,-.04,pct),depart=gate(.04,.64,pct)
   const portrait=mob?.248:.061
   cx+=aspect*((1-leaf)*.12-depart*.133)
@@ -1109,7 +1120,7 @@ function frame(now:number){
  const lag=still?0:T.MathUtils.clamp(progress-travel,-.77,.77)
  aspectView.y+=lag*dt*.34
  const center=U.center.value as T.Vector2
- const lerp=still||firstAct||skipped?1:1-Math.exp(-dt*(mob&&j===4&&washProgress>-.99?9:mob&&j===6?7:3.2))
+ const lerp=still||firstAct||skipped?1:1-Math.exp(-dt*(mob&&j===4&&leavingAsya>-.99?9:mob&&j===WORKSHOP?7:3.2))
  dest.set(cx,cy)
  // Bound the travel from a moving orbit, especially on wide screens.
  const crossingName=firstAct&&!still&&!skipped&&h>.001&&h<1.17
@@ -1132,8 +1143,8 @@ function frame(now:number){
   const motion=Math.hypot(center.x-trail[8].x,center.y-trail[8].y)
   U.wind.value*=gate(.002,.032,motion)
  }
- const returnStar=j===8&&farewell>.4&&farewell<2.35&&!still
- const extend=!!memory.arm||(auto||cursor&&(j!==8||departure<2.5&&back<.36)||returnStar)&&grip<.27&&loop<.15
+ const returnStar=j===CONTACT&&farewell>.4&&farewell<2.35&&!still
+ const extend=!!memory.arm||(auto||cursor&&(j!==CONTACT||departure<2.5&&back<.36)||returnStar)&&grip<.27&&loop<.15
  if(memory.arm)dest.copy(memory.arm)
  else if(returnStar){
   const target=lastStar.getBoundingClientRect(),f=gate(.38,1.87,farewell)
@@ -1162,13 +1173,13 @@ function frame(now:number){
   gaze.lerp(eyeLine.sub(center).multiplyScalar(2.42).clampLength(0,1.03),recognition)
  }
  if(auto&&!cursor)gaze.set(.34,-.21)
- if(j===8){
+ if(j===CONTACT){
   if(returnStar)gaze.copy(hand).sub(center).multiplyScalar(4.5).clampLength(0,1.12)
   else if(back>.1)gaze.set(-.77,-.54)
   else if(departure>2.35)gaze.set(1.32-1.74*turn,.62-1.04*turn)
  }
  if(j===0&&s>8&&idle>4)gaze.set(.55*Math.sin(clock*.63),.29*Math.cos(clock*.89))
- if(j===6&&!studyOpen)gaze.set(mob?-.63:0,-.91)
+ if(j===WORKSHOP&&!studyOpen)gaze.set(mob?-.63:0,-.91)
  if(j===2&&a<1.27)gaze.set(.13,-.94*gate(.2,.7,a))
  if(j===0&&interest>0)gaze.lerp(dest.copy(focusPoint).multiplyScalar(3.4),Math.sqrt(interest))
  if(j===0&&startle>.05&&s>5.8&&!still)gaze.lerp(dest.copy(recoil).negate(),startle)
@@ -1176,12 +1187,12 @@ function frame(now:number){
  if(j===0&&absence<1.44)gaze.copy(lost).sub(center).multiplyScalar(2.5).clampLength(0,1.07)
  if(still)gaze.set(0,0)
  U.look.value.lerp(gaze,1-Math.exp(-dt*10))
- const close=still?0:Math.max(.88*recognition*smooth(1-Math.abs(s-3.33)*7.2),smooth(1-Math.abs(clock%6.6-5.96)*6),j===8?smooth(1-Math.abs(departure-5.38)*3.1):0)
- const values={dolly:lag,warmth:memory.warmth,nap:memory.doze,heart:memory.heartBeat,joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===5?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-.99*Math.max(close,j===0&&!still?gate(.32,.89,startle):0)}
+ const close=still?0:Math.max(.88*recognition*smooth(1-Math.abs(s-3.33)*7.2),smooth(1-Math.abs(clock%6.6-5.96)*6),j===CONTACT?smooth(1-Math.abs(departure-5.38)*3.1):0)
+ const values={dolly:lag,warmth:memory.warmth,nap:memory.doze,heart:memory.heartBeat,joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===WASH?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-.99*Math.max(close,j===0&&!still?gate(.32,.89,startle):0)}
  for(const k in values)U[k].value=values[k]
  oceanMesh.visible=sea>.005&&U.dive.value<.48
  train.visible=U.wind.value>.1&&water<.2
- points.visible=water<1&&U.size.value>.003&&(j!==5||workshop>-.9)
+ points.visible=water<1&&U.size.value>.003&&(j!==WASH||workshop>-.9)
  geo.setDrawRange(0,h>.05&&h<1.9?count:lab?+controls[2].value:quality===1?33000:count)
  drawScene();floatDust(dt,still?0:focus?1:j===1?.5:j===4?.45:0,active&&focus)
  if(ocean&&!still&&sea>0&&uncover<1)oceanDust(ink,clock,U.dive.value,U.dive.value,pointer,age,sea*(1-uncover))
@@ -1191,7 +1202,7 @@ function frame(now:number){
   if(memoryAlpha>0)memory.draw(ink,clock,memoryAlpha)
   ink.restore()
  }else memory.draw(ink,clock)
- if(j===8&&!still&&farewell<3.57)memory.gift(ink,hand,farewell)
+ if(j===CONTACT&&!still&&farewell<3.57)memory.gift(ink,hand,farewell)
  if(explicit&&s>8)explicit=false
 }
 requestAnimationFrame(frame)

@@ -1,3 +1,4 @@
+import {CONTACT} from './chapter'
 let ctx:AudioContext, master:GainNode, filter:BiquadFilterNode, pan:StereoPannerNode
 let movingAir:AudioBufferSourceNode,airFilter:BiquadFilterNode,echo:GainNode
 let bed:GainNode,stream:GainNode, stereo:StereoPannerNode
@@ -20,6 +21,7 @@ const levels=[
  [.11,.36,0,0,0,0,.087,0],
  [.26,.28,.06,0,0,.29,0,0],
  [.075,0,.18,0,0,0,0,.46],
+ [.19,0,.075,0,0,0,.13,0],
  [0,0,.037,0,.24,.12,.049,0],
  [.24,0,.118,0,0,0,.032,.08],
  [.21,0,.06,0,0,0,.05,.17],
@@ -65,7 +67,7 @@ export function drift(x:number,wind:number,journey:number,hush=0,swoop=0,room=0)
  stream.gain.setTargetAtTime(.39*wind+.31*swell,now,.121)
 }
 export function landscape(i:number){
- if(enabled&&i!==chapter&&(i===4||i===8)&&keys){
+ if(enabled&&i!==chapter&&(i===4||i===CONTACT)&&keys){
   const tail=tracks[7],now=ctx.currentTime
   tail.gain.setTargetAtTime(0,now,.21)
   keys.stop(now+1.45)
@@ -135,6 +137,11 @@ async function init(){
  // A missing accent should not mute every other layer.
  if(decoded.every(result=>result.status==='rejected'))throw Error('No playable audio')
 }
+let screening=false
+export function screenFilm(open:boolean){
+ screening=open
+ if(master)master.gain.setTargetAtTime(enabled&&!open?.71:0,ctx.currentTime,open?.07:.38)
+}
 export function setupSound(button:HTMLButtonElement){
  let wanted=true,loaded=false
  const label=button.querySelector('span')!
@@ -146,7 +153,7 @@ export function setupSound(button:HTMLButtonElement){
   button.title=wanted&&running?'Mute':'Play sound'
   if(!loaded)return
   master.gain.cancelScheduledValues(ctx.currentTime)
-  master.gain.setTargetAtTime(enabled?.71:0,ctx.currentTime,enabled?.38:.1)
+  master.gain.setTargetAtTime(enabled&&!screening?.71:0,ctx.currentTime,enabled?.38:.1)
   if(enabled)landscape(chapter)
  }
  function start(){
@@ -167,8 +174,10 @@ export function setupSound(button:HTMLButtonElement){
   start()
  }
  for(const type of ['pointerdown','pointerup','keydown','click'])document.addEventListener(type,unlock,true)
+ button.dataset.muted='false'
  button.onclick=()=>{
   wanted=!(wanted&&ctx?.state==='running')
+  button.dataset.muted=String(!wanted)
   if(wanted)start()
   else reflect()
  }

@@ -6,7 +6,7 @@ Open the exported dist/Portfolio.html directly in a recent browser with WebGL 2 
 
 ## Development
 
-Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a static multi-file Vite build in dist, and the self-contained dist/Portfolio.html. The separate file is large because it carries both videos. Serve dist/index.html over HTTP for normal web use. No credentials or back end required. Run `npm run pages` to rebuild the generated docs directory for GitHub Pages. The web build loads the recordings as individual files.
+Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a static multi-file Vite build in dist, and the self-contained dist/Portfolio.html. The separate file is large because it carries all three videos. Serve dist/index.html over HTTP for normal web use. No credentials or back end required. Run `npm run pages` to rebuild the generated docs directory for GitHub Pages. The web build loads the recordings as individual files.
 
 - main.ts controls the creature, waves, interaction, scene changes, local preferences and memory study.
 - passage.ts projects the flight path, steers the creature and samples the typeface. silk.ts morphs the point field, and wake.ts draws translucent trails.
@@ -15,6 +15,7 @@ Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a
 - sound.ts starts the stereo score on load where allowed. If playback is blocked, the first click, tap or keypress unlocks it. Muting stays in effect during navigation. Regenerate the ambient beds with python score.py night embers using NumPy and FFmpeg. See CREDITS.md for the field recordings and piano in arrange.py.
 - site.css, chapters.css and index.html define the page.
 - resume.py regenerates the PDF using reportlab, pypdf, pypdfium2 and Pillow. The finished file is in assets.
+- vzn.ts and vzn.css present VZN between Asya and Car Wash Crew. The bridge button plays a muted excerpt from the same recording used for the full film. The site fades out its score during the film and respects the sound preference.
 
 ## Viewing
 
@@ -24,13 +25,13 @@ The signature dissolves into the ocean. Hold the water scene to slow the waves. 
 
 ## Details to explore
 
-Index opens a direct route to nine projects, their demos or source, and the résumé. The three workshop links select the corresponding study. In The Quire, View workspace opens a zoomable image from the project website. In Fake Interior, the room name switches between three rooms. EchoPath starts with a visitor's own trail when available, and keeps gaps between strokes.
+Index opens a direct route to ten projects, their demos or source, and the résumé. The three workshop links select the corresponding study. In The Quire, View workspace opens a zoomable image from the project website. In Fake Interior, the room name switches between three rooms. EchoPath starts with a visitor's own trail when available, and keeps gaps between strokes.
 
 The opening chime and the piano in the final chapter share the notes D, A and E. The creature may fall asleep when left alone, respond to a roughly upright heart and carry traces of gold through the signature and sea. The heart detector uses a simple shape heuristic. The sky changes after 21:00 and before 06:00 local time. Ask Asya about the companion in the local scripted dialogue.
 
 ## Version 1.0
 
-The first encounter uses a turn, a blink and a passing wind layer that follows the flight. The transition from Asya opens a mask over the real Car Wash Crew video and its foam. On narrow screens the light moves along the right edge to keep the text clear. Auto quality adapts to sustained slow frames and reduces both WebGL render targets. Selecting Auto again resets the frame history.
+The first encounter uses a turn, a blink and a passing wind layer that follows the flight. The transition from VZN opens a mask over the real Car Wash Crew video and its foam. On narrow screens the light moves along the right edge to keep the text clear. Auto quality adapts to sustained slow frames and reduces both WebGL render targets. Selecting Auto again resets the frame history.
 
 ## Motion and navigation
 
@@ -44,7 +45,7 @@ The light keeps up to 512 samples, simplifying long paths. You have eight second
 
 ## Media
 
-Watershed is a silent edit from the developer's UE5 trailer v7. Car Wash Crew is an edit of the ArkForge Steam gameplay trailer (app 5585990). These clips and the PDF belong to the portfolio owner. Project pages are linked directly in the HTML. Three.js is MIT licensed. The generated standalone build includes its license.
+Watershed is a silent edit from the developer's UE5 trailer v7. VZN is a 50-second in-engine film. The bridge command was added during editing. The 16 lights were placed via MCP, and an automated playtest checked the crossing separately. Car Wash Crew is an edit of the ArkForge Steam gameplay trailer (app 5585990). These clips and the PDF belong to the portfolio owner. Project pages are linked directly in the HTML. Three.js is MIT licensed. The generated standalone build includes its license.
 
 ## Checks
 

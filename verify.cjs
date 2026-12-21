@@ -20,7 +20,7 @@ await jump('#water');await wait(3350);await jump('#asya');await wait(250)
 assert.match(await p.innerText('#recall'),/water/);assert.equal(await p.locator('#stars').count(),0)
 await p.click('#lab');assert(await p.isVisible('aside'));await p.click('#closeLab')
 await p.click('#menu');await p.click('#links a[href="#asya"]');await wait(220);assert(await p.evaluate(()=>location.hash==='#asya'))
-for(const n of ['water','asya','wash']){
+for(const n of ['water','asya','vzn','wash']){
 await p.click('[data-note="'+n+'"]');assert(await p.isVisible('#notes'));await p.keyboard.press('Escape')}
 await jump('#more');await p.locator('#more .afg-btn').first().click();assert(await p.locator('#more .afg-details[data-open=true]').count())
 await jump('#about')

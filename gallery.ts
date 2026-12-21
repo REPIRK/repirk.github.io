@@ -159,7 +159,7 @@ function current(){
 
 export function mountGallery(host:HTMLElement,recall:()=>{x:number,y:number,lift:boolean,t:number}[]){
  host.innerHTML=`<canvas aria-hidden="true"></canvas>
- <small class="studio">04 &nbsp; / &nbsp; Workshop</small>
+ <small class="studio">05 &nbsp; / &nbsp; Workshop</small>
  <div class="exhibits">${items.map(([title,kind],i)=>`<button class="afg-btn" aria-expanded="false"><span>${title}</span><small>${kind} &nbsp; ↗</small></button>`).join('')}</div>
  <div class="afg-details" data-open="false" hidden>
  <div class="painting" tabindex="0" role="application" aria-label="Interactive study. Use the arrows and Space."></div>
