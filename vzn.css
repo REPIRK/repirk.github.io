@@ -49,7 +49,7 @@
 #watchVzn,#watchVzn small{color:var(--gold);border-color:currentColor;letter-spacing:.02em}
 #watchVzn:hover{color:#fff}
 #vznFilm{width:min(96vw,calc((100dvh - 112px)*40/17));padding:0;background:black;border:none;overflow:visible}
-#vznFilm::backdrop{background:#01040bf7}
+#vznFilm::backdrop{background:#01040b;backdrop-filter:none}
 #vznFilm form,#vznFilm footer{position:absolute;right:0}
 #vznFilm form{bottom:100%}
 #vznFilm button{float:none;min-width:44px;min-height:44px}

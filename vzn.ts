@@ -106,4 +106,5 @@ export function mountVzn(saveData:boolean){
   if(state==='playing')finish()
   else if(state==='film')video.pause()
  })
+ return dialog
 }

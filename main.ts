@@ -393,7 +393,8 @@ function cinemaCues(){
  document.querySelectorAll<HTMLButtonElement>('.shot').forEach(btn=>btn.onclick=()=>{movie.currentTime=Number(btn.dataset.time);movie.play().catch(()=>{})})
 }
 const conserveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-mountVzn(conserveData)
+const vznFilm=mountVzn(conserveData)
+const bridgeVideo=$<HTMLVideoElement>('#vzn video')
 const vids=Array.from(document.querySelectorAll<HTMLVideoElement>('#reel video, #wash video'))
 const movie=vids[0],cinema=$<HTMLDialogElement>('#cinema'),frameBox=$('#reel .frame')
 const resumeFilm=$('#pauseReel')
@@ -829,6 +830,8 @@ function frame(now:number){
  let elapsed=(now-last)/1000
  if(elapsed<.006)return
  const dt=Math.min(.1,elapsed);last=now
+ // The film covers the entire viewport. Leave the WebGL scene on its last frame.
+ if(vznFilm.open)return
  // A series of slow frames matters more than isolated hitches over a long visit.
  if(quality===0&&elapsed<.24&&!document.hidden)slow=Math.max(0,slow+(elapsed>.042?1:-.56))
  if(quality===0&&slow>=95){quality=1;$('#quality').textContent='Quality · Low';resize()}
@@ -1194,7 +1197,9 @@ function frame(now:number){
  train.visible=U.wind.value>.1&&water<.2
  points.visible=water<1&&U.size.value>.003&&(j!==WASH||workshop>-.9)
  geo.setDrawRange(0,h>.05&&h<1.9?count:lab?+controls[2].value:quality===1?33000:count)
- drawScene();floatDust(dt,still?0:focus?1:j===1?.5:j===4?.45:0,active&&focus)
+ // Hold the background during the bridge shot once the companion has faded.
+ if(j!==VZN||bridgeVideo.paused||points.visible||entering||film.width!==canvas.width||film.height!==canvas.height)drawScene()
+ floatDust(dt,still?0:focus?1:j===1?.5:j===4?.45:0,active&&focus)
  if(ocean&&!still&&sea>0&&uncover<1)oceanDust(ink,clock,U.dive.value,U.dive.value,pointer,age,sea*(1-uncover))
  if(j===4){
   ink.save()
