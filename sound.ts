@@ -1,4 +1,4 @@
-import {CONTACT} from './chapter'
+import {CONTACT,VZN} from './chapter'
 let ctx:AudioContext, master:GainNode, filter:BiquadFilterNode, pan:StereoPannerNode
 let movingAir:AudioBufferSourceNode,airFilter:BiquadFilterNode,echo:GainNode
 let bed:GainNode,stream:GainNode, stereo:StereoPannerNode
@@ -83,7 +83,7 @@ export function landscape(i:number){
 let touched=-10
 // A quiet D/A/E figure, routed through the existing mute and room mix.
 export function ring(x:number,index:number,level:number){
- if(!enabled||chapter!==0)return
+ if(!enabled||screening||(chapter!==0&&chapter!==VZN))return
  const voice=ctx.createOscillator(),gain=ctx.createGain(),position=ctx.createStereoPanner()
  const t=ctx.currentTime
  voice.frequency.value=[293.665,440,587.33,659.255][index]

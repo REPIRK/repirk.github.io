@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arkadiy Vuta — Software Developer</title><meta name="description" content="An interactive portfolio of water simulation, AI companions, game engines and cooperative games by Arkadiy Vuta, developer of ArkForge.">  <script type="module" crossorigin src="./assets/index-CwiJAi_a.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BqsrMy4F.css">
+<title>Arkadiy Vuta — Software Developer</title><meta name="description" content="An interactive portfolio of water simulation, AI companions, game engines and cooperative games by Arkadiy Vuta, developer of ArkForge.">  <script type="module" crossorigin src="./assets/index-D3ayfdWF.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DVhWZOBF.css">
 </head>
 <body class="quiet">
-<canvas id="motes" aria-hidden="true"></canvas><canvas id="sky" aria-hidden="true"></canvas><div id="veil"></div>
+
 <header><a href="#home" aria-label="Arkadiy Vuta" id="logo"><svg width="48" height="28" viewBox="0 0 49 26" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 24 14 2l12 22M23 2l12 22L47 2"/></svg></a>
 <div class="controls"><button id="sound" aria-pressed="true"><i></i><i></i><i></i><i></i><i></i><span>Sound on</span></button><button id="menu" aria-expanded="false" aria-controls="links">Index <b>+</b></button></div></header>
 <dialog id="links" hidden aria-label="Project index">
@@ -28,6 +28,7 @@
 <button class="magnify" aria-label="Zoom workspace" aria-pressed="false"><img alt="The Quire workspace with a geometry textbook, drawing plane and shared notes" src="./assets/quire-RC4qo4uO.webp"></button>
 <footer><span>The Quire &nbsp; / &nbsp; Shared workspace</span><a href="https://thequire.app/" target="_blank" rel="noopener">Original ↗</a></footer></dialog>
 <main>
+<canvas id="motes" aria-hidden="true"></canvas><canvas id="sky" aria-hidden="true"></canvas><div id="veil"></div>
 <section id="home" aria-label="First contact">
 <div id="sparkTarget" hidden aria-hidden="true"><span>Drag the light to draw</span></div>
 <div class="bottom"><button id="again" aria-label="Replay encounter">↻</button><a href="#intro">Scroll to explore <span>↓</span></a><button id="lab" title="Particle lab" aria-label="Particle lab">✧</button></div></section>
@@ -38,25 +39,24 @@
 <section id="asya"><div class="copy"><small>02 &nbsp; / &nbsp; Telegram · Python · Azure</small><h2>Asya</h2><p>I built a Telegram companion that remembers details across conversations. Send a photo, leave a voice message or ask her to keep a note.</p><a class="line" href="https://t.me/heyasyabot">Meet Asya ↗</a><button class="line" data-note="asya">Try a dialogue +</button><a class="line" href="https://t.me/heyasyatut/3">Watch clip ↗</a></div>
 <div class="memory"><q id="recall"></q><button id="remember" hidden>Replay ↻</button></div></section>
 <section id="vzn" aria-labelledby="vznTitle">
- <div class="engine">
-  <div class="engineTitle">
-   <h2 id="vznTitle" aria-label="VZN"><svg viewBox="0 0 400 100" fill="currentColor" aria-hidden="true"><path d="M0 0H22L65 84 111 0H116L61 100H53ZM147 0H252L174 95H252V100H144L222 5H147ZM289 100V0H295L395 74V0H400V100H395L294 25V100Z"/></svg></h2>
-   <small>03 &nbsp; / &nbsp; Game engine</small><small>Rust · Bevy · MCP</small>
-  </div>
-  <div class="city">
+ <div class="city" aria-hidden="true">
    <img src="./assets/vzn-poster-zc2PCqrt.jpg" alt="A city of floating towers at sunset" loading="lazy" width="1920" height="816">
    <video muted playsinline preload="none" src="./assets/vzn-zKBhNLE1.mp4" aria-label="VZN bridge recording"></video>
-   <button id="lightBridge" aria-label="Play recorded demo — Light the bridge"><span>Light the bridge</span><b aria-hidden="true">↵</b></button>
-  </div>
-  <div class="engineFooter">
-   <p>I built VZN so AI agents can edit a running game and test their changes.</p>
-   <div class="engineLinks">
+ </div>
+ <div class="engineCopy">
+  <small>03 &nbsp; / &nbsp; Game engine</small>
+  <h2 id="vznTitle" aria-label="VZN"><svg viewBox="0 0 400 100" fill="currentColor" aria-hidden="true"><path d="M0 0H22L65 84 111 0H116L61 100H53ZM147 0H252L174 95H252V100H144L222 5H147ZM289 100V0H295L395 74V0H400V100H395L294 25V100Z"/></svg></h2>
+  <small>Rust · Bevy · MCP</small>
+  <p>I built VZN so AI agents can edit a running game and test their changes.</p>
+  <div class="engineLinks">
     <button class="line" id="watchVzn"><svg viewBox="0 0 12 14" width="10" height="12" aria-hidden="true"><path fill="currentColor" d="M1 0L12 7 1 14Z"/></svg>Watch film <small>00:50</small></button>
     <button class="line" data-note="vzn">How it works +</button>
-    <a class="line" href="#wash">Car Wash Crew ↓</a>
-   </div>
   </div>
  </div>
+ <button id="lightBridge" aria-label="Light the bridge — play recorded demo"><span>Light the bridge</span></button>
+ <p id="bridgeLine" aria-live="polite"></p>
+ <small id="bridgeCaption">Recorded in VZN</small>
+ <a href="#wash" class="nextGame">Car Wash Crew <span>↓</span></a>
 </section>
 <section id="wash"><div class="window"><video muted loop playsinline preload="metadata" aria-label="Car Wash Crew gameplay" poster="./assets/car-SnyKzao2.jpg" src="./assets/carwash-D-xPNFXD.mp4"></video><canvas id="foam" aria-hidden="true"></canvas><i class="meniscus" aria-hidden="true"></i></div>
 <div class="copy"><small>04 &nbsp; / &nbsp; Solo developer · In development</small><h2>Car Wash Crew</h2><p>One bay, a bucket and a hose. Run a roadside car wash with up to three friends, split jobs and build new bays by hand.</p><a class="line" href="https://store.steampowered.com/app/5585990/Car_Wash_Crew/">View on Steam ↗</a><button class="line" data-note="wash">Behind the game +</button> <a class="line" href="#vzn">Built with VZN ↑</a></div><button id="rewash" hidden>Wash again ↻</button><button id="rinse">Skip wash ↗</button></section>

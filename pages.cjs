@@ -55,6 +55,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pre
    await p.waitForFunction(()=>document.querySelector('#vznFilm video').currentTime>37)
    await p.keyboard.press('Escape');await p.waitForTimeout(900)
    assert(await level()>.0001,'The score must return after the film')
+   // Asya should remember a bridge that the visitor has actually lit.
+   await p.evaluate(()=>document.querySelector('#asya').scrollIntoView({behavior:'instant'}))
+   await p.waitForFunction(()=>document.querySelector('#recall').textContent==='You lit the bridge.')
    assert.deepEqual(errors,[])
    assert.equal(await p.evaluate(()=>document.querySelectorAll('video').length>=2),true)
   }finally{await browser.close()}

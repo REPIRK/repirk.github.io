@@ -15,7 +15,7 @@ Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a
 - sound.ts starts the stereo score on load where allowed. If playback is blocked, the first click, tap or keypress unlocks it. Muting stays in effect during navigation. Regenerate the ambient beds with python score.py night embers using NumPy and FFmpeg. See CREDITS.md for the field recordings and piano in arrange.py.
 - site.css, chapters.css and index.html define the page.
 - resume.py regenerates the PDF using reportlab, pypdf, pypdfium2 and Pillow. The finished file is in assets.
-- vzn.ts and vzn.css present VZN between Asya and Car Wash Crew. The bridge button plays a muted excerpt from the same recording used for the full film. The site fades out its score during the film and respects the sound preference.
+- vzn.ts and vzn.css present VZN between Asya and Car Wash Crew. The companion brings the visitor’s drawing or a star to the bridge. Take the spark with a click, drag or tap, touch the companion, or press Enter. The two streams of light lead into a muted excerpt from the same recording used for the full film. The companion follows the opening into the next game. The site fades out its score during the film and respects the sound preference.
 
 ## Viewing
 
@@ -51,4 +51,4 @@ Watershed is a silent edit from the developer's UE5 trailer v7. VZN is a 50-seco
 
 With Chrome and Playwright installed, run node verify.cjs from this directory after building. It tests local memory, audio amplitude and mute, navigation, detail dialogs, the gallery and the PDF download. Run node qa.cjs for a desktop and mobile viewport capture sequence. Run node sequence.cjs 1280 and node sequence.cjs 390 for repeatable captures of the flight, lettering, reflection and dive. Run node chapters.cjs to exercise the golden trail, idle fallback, save and forget, reel cues, slow motion, scripted conversation, foam, EchoPath puzzle and ending at both viewport widths. Run node strokes.cjs to check release, cancellation and selection. Run node touch.cjs for emulated touch input, two separate strokes and native scrolling. Run node offline.cjs to check local video and navigation. The QA scripts save screenshots one directory above this source directory.
 
-Run node pages.cjs after npm run pages to test sound in Chrome with autoplay allowed and blocked.
+Run node pages.cjs after npm run pages to test sound in Chrome with autoplay allowed and blocked, the film shortcut, the muted bridge excerpt and the return of the score.

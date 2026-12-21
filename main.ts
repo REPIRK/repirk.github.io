@@ -301,8 +301,8 @@ function load(k:string){try{return localStorage.getItem('av-'+k)}catch{return nu
 function save(k:string,v:string){try{localStorage.setItem('av-'+k,v)}catch{}}
 const returning=!!load('met')
 let encounters=0,watchedWater=false,restAtSea=0,seaOffset=0
-function recall(){
- const msg=encounters>1?'You kept reaching back.':encounters?'I remember when you reached out.':watchedWater?'You stopped to watch the water.':returning?'You’ve been here before.':'This is where we met.'
+function recall(lit=false){
+ const msg=lit?'You lit the bridge.':encounters>1?'You kept reaching back.':encounters?'I remember when you reached out.':watchedWater?'You stopped to watch the water.':returning?'You’ve been here before.':'This is where we met.'
  memory.begin(msg)
 }
 recall()
@@ -393,7 +393,7 @@ function cinemaCues(){
  document.querySelectorAll<HTMLButtonElement>('.shot').forEach(btn=>btn.onclick=()=>{movie.currentTime=Number(btn.dataset.time);movie.play().catch(()=>{})})
 }
 const conserveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
-const vznFilm=mountVzn(conserveData)
+const bridge=mountVzn(conserveData,memory)
 const bridgeVideo=$<HTMLVideoElement>('#vzn video')
 const vids=Array.from(document.querySelectorAll<HTMLVideoElement>('#reel video, #wash video'))
 const movie=vids[0],cinema=$<HTMLDialogElement>('#cinema'),frameBox=$('#reel .frame')
@@ -408,7 +408,11 @@ function openReel(at:number){
 }
 $('#watch').onclick=()=>openReel(0)
 $('#barrel').onclick=()=>openReel(Number($<HTMLButtonElement>('#barrelCue').dataset.time))
-cinema.onclose=()=>{frameBox.append(movie);movie.controls=false;syncReel()}
+cinema.onclose=()=>{
+ // An earlier close event may arrive after the visitor has reopened the reel.
+ if(cinema.open)return
+ frameBox.append(movie);movie.controls=false;syncReel()
+}
 $('#credits').onclick=()=>{
  $('#notes div').innerHTML=`<h3>Sound</h3><p><a href="https://freesound.org/people/Luftrum/sounds/48412/">oceanwavescrushing.wav ↗</a> by Luftrum, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Edited by Porrumentzio for Blanket, excerpted, looped and mixed here.</p><p>Birds by kvgarlic, wind by felix.blume and stream by gluckose via <a href="https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md">Blanket ↗</a>. Kawai piano from the <a href="https://github.com/sgossner/VCSL">Versilian Community Sample Library ↗</a>. CC0.</p>`
  $<HTMLDialogElement>('#notes').showModal()
@@ -463,6 +467,7 @@ function updateMotion(){
 const washWindow=$('.window'),rim=$('.meniscus'),rinse=$('#rinse'),rewash=$('#rewash')
 const washCopy=$('#wash .copy'),memories=$('.memory')
 let windowHeight=0
+const glassCenter={x:0,y:0}
 // The edge light and the windshield use identical coordinates, in either direction.
 function windshield(progress:number,exit:number,mobile:boolean,still:boolean){
  const entering=still?1:gate(mobile?-.78:-.94,-.076,progress)
@@ -484,6 +489,9 @@ function windshield(progress:number,exit:number,mobile:boolean,still:boolean){
  washWindow.style.pointerEvents=entering>.86?'':'none'
  rim.style.opacity=String(lens?gate(0,.21,entering)*(1-gate(.47,.73,entering)):0)
  if(lens){
+  const bounds=washWindow.getBoundingClientRect()
+  glassCenter.x=bounds.left+bounds.width*x/100
+  glassCenter.y=bounds.top+bounds.height*y/100
   rim.style.setProperty('--mx',x+'%');rim.style.setProperty('--my',y+'%')
   rim.style.setProperty('--r',radius+'px')
  }
@@ -574,7 +582,7 @@ function help(dt:number,entry:number){
    rain.beginPath();rain.arc(k*3-69,59+Math.cos(k*.31)*15,9+5*Math.sin(k*2),0,7);rain.fill()
   }
  }
- companion(rain,0,0,Math.min(69,54/ratio)*(1+.46*peek),washClock,(partnerX-u)*2,-58,false,shy)
+ companion(rain,0,0,Math.min(69,54/ratio)*(1+.46*peek),washClock,(partnerX-u)*2,-58,bridge.lit&&washClock<2.5,shy)
  rain.restore()
 }
 function clean(){$('#rewash').hidden=false;glass.style.opacity='0';
@@ -650,7 +658,7 @@ document.body.onpointerleave=()=>{
  if(pointer.x!==4){lost.copy(pointer);absence=0}
  pointer.set(4,4);held=false
 }
-$('#again').onclick=()=>{scrollTo({top:0,behavior:'instant'});memory.reset();encounters=0;watchedWater=false;restAtSea=0;story.replay();resetWash();explicit=true;met=false;reach=0;contact=10;grabbing=held=detached=false;grip=quick=startle=rush=0;release=4;pointer.set(4,4)}
+$('#again').onclick=()=>{scrollTo({top:0,behavior:'instant'});memory.reset();bridge.reset();encounters=0;watchedWater=false;restAtSea=0;story.replay();resetWash();explicit=true;met=false;reach=0;contact=10;grabbing=held=detached=false;grip=quick=startle=rush=0;release=4;pointer.set(4,4)}
 function smooth(x:number){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 const lastTouch=new T.Vector2(),dest=new T.Vector2(),gaze=new T.Vector2()
 const veil=$('#veil'),contactDetails=$('#contact>div')
@@ -831,7 +839,7 @@ function frame(now:number){
  if(elapsed<.006)return
  const dt=Math.min(.1,elapsed);last=now
  // The film covers the entire viewport. Leave the WebGL scene on its last frame.
- if(vznFilm.open)return
+ if(bridge.dialog.open)return
  // A series of slow frames matters more than isolated hitches over a long visit.
  if(quality===0&&elapsed<.24&&!document.hidden)slow=Math.max(0,slow+(elapsed>.042?1:-.56))
  if(quality===0&&slow>=95){quality=1;$('#quality').textContent='Quality · Low';resize()}
@@ -889,7 +897,7 @@ function frame(now:number){
  const arrivalAtAsya=Math.min(along,passageToAsya)
  const gather=gate(mob?.29:.36,.92,arrivalAtAsya)
  const readMemory=still?1:gate(.64,.94,arrivalAtAsya)
- if(j===4&&entering)recall()
+ if(j===4&&entering)recall(bridge.lit)
  memory.step(dt,j,still,s,h,pointer,!$('aside').hidden||catalog.open||desk.open,idle>3.4,story.atHome,readMemory)
  const firstAct=j<=2
  const reflection=gate(1.18,1.42,h)*(1-gate(1.66,1.81,h))
@@ -1060,17 +1068,13 @@ function frame(now:number){
   cx+=path.x*readMemory;cy+=path.y*readMemory
   sz*=mob?.74:.82
   const handoff=still?0:gate(-.98,-.5,leavingAsya)
-  if(mob){
-   const retreat=still?0:gate(-1,-.77,leavingAsya)
-   cx+=aspect*.466*retreat
-   cy+=.063*retreat-.414*gate(.34,1,handoff)
-   sz*=1-.94*retreat
-  }else{
-   cx+=(.178*aspect-cx)*handoff
-   cy+=(.054-cy)*handoff
-   sz*=1-.94*handoff
-  }
+  // Leave the recalled path and descend along the right edge into the city.
+  cx+=(aspect*.38-cx)*handoff
+  cy+=(.12-cy)*handoff
+  sz+=(Math.min(.106,aspect*.13)*.35-sz)*handoff
+  U.wind.value=.58*Math.sin(Math.PI*handoff)
  }
+ const crossingBridge=j===VZN?bridge.pose(clock,pointer,active,still,glassCenter):null
 
  const back=gate(0,1.44,returnFlight)
  const away=back+.51*gate(2.53,4.59,departure)+.49*gate(6.43,9.04,departure)
@@ -1085,7 +1089,10 @@ function frame(now:number){
   U.wind.value=still?0:Math.max(gate(6.31,7.15,departure)*(1-gate(7.63,8.96,departure)),Math.sin(back*Math.PI))*.79
   if(cursor&&departure<1.96){cx+=pointer.x*.17*(1-back);cy+=pointer.y*.12*(1-back)}
  }
- if(j===VZN)sz=0
+ if(crossingBridge){
+  cx=crossingBridge.cx;cy=crossingBridge.cy;sz=crossingBridge.size
+  U.wind.value=crossingBridge.wind
+ }
  if(j===WASH){
   const release=still?0:gate(-.9,-.49,workshop)
   cx=aspect*(mob?.437:.24-.25*Math.sin(Math.PI*release))
@@ -1123,7 +1130,7 @@ function frame(now:number){
  const lag=still?0:T.MathUtils.clamp(progress-travel,-.77,.77)
  aspectView.y+=lag*dt*.34
  const center=U.center.value as T.Vector2
- const lerp=still||firstAct||skipped?1:1-Math.exp(-dt*(mob&&j===4&&leavingAsya>-.99?9:mob&&j===WORKSHOP?7:3.2))
+ const lerp=still||firstAct||skipped?1:1-Math.exp(-dt*(crossingBridge||mob&&j===4&&leavingAsya>-.99?9:mob&&j===WORKSHOP?7:3.2))
  dest.set(cx,cy)
  // Bound the travel from a moving orbit, especially on wide screens.
  const crossingName=firstAct&&!still&&!skipped&&h>.001&&h<1.17
@@ -1147,8 +1154,9 @@ function frame(now:number){
   U.wind.value*=gate(.002,.032,motion)
  }
  const returnStar=j===CONTACT&&farewell>.4&&farewell<2.35&&!still
- const extend=!!memory.arm||(auto||cursor&&(j!==CONTACT||departure<2.5&&back<.36)||returnStar)&&grip<.27&&loop<.15
- if(memory.arm)dest.copy(memory.arm)
+ const extend=!!crossingBridge?.arm||!!memory.arm||(auto||cursor&&(j!==CONTACT||departure<2.5&&back<.36)||returnStar)&&grip<.27&&loop<.15
+ if(crossingBridge?.arm)dest.set(crossingBridge.arm.x,crossingBridge.arm.y)
+ else if(memory.arm)dest.copy(memory.arm)
  else if(returnStar){
   const target=lastStar.getBoundingClientRect(),f=gate(.38,1.87,farewell)
   dest.set(center.x*(1-f)-Math.sin(f*Math.PI)*Math.min(aspect*.19,.126),
@@ -1159,9 +1167,10 @@ function frame(now:number){
  if(diff>.71&&!held&&!returnStar&&!memory.arm)dest.sub(center).setLength(.71).add(center)
  if(!extend)dest.copy(center)
  if(!reach)hand.copy(center)
- if(memory.arm)hand.copy(dest)
+ if(memory.arm||crossingBridge?.arm)hand.copy(dest)
  else hand.lerp(dest,1-Math.exp(-dt*(held?15:7)))
  reach+=((extend?1:0)-reach)*(1-Math.exp(-dt*(extend?3.5:4)))
+ if(crossingBridge)reach=crossingBridge.reach
  if(!extend&&reach<.01)reach=0
  if(auto&&reach>.94&&(hand.distanceTo(dest)<.02||s>8.1)){
   lastTouch.copy(hand);contact=0;met=true;save('met','1');if(cursor&&hand.distanceTo(pointer)<.035)encounters++;touch(hand.x*2/aspect)
@@ -1188,17 +1197,22 @@ function frame(now:number){
  if(j===0&&startle>.05&&s>5.8&&!still)gaze.lerp(dest.copy(recoil).negate(),startle)
  if(memory.aim)gaze.copy(memory.aim).sub(center).multiplyScalar(2.7).clampLength(0,1.08)
  if(j===0&&absence<1.44)gaze.copy(lost).sub(center).multiplyScalar(2.5).clampLength(0,1.07)
+ if(crossingBridge){
+  const target=crossingBridge.gaze
+  gaze.set(target.x-center.x,target.y-center.y).multiplyScalar(3.4).clampLength(0,1)
+  if(active&&age<1.7)gaze.lerp(dest.copy(pointer).sub(center).multiplyScalar(3).clampLength(0,1),.64)
+ }
  if(still)gaze.set(0,0)
  U.look.value.lerp(gaze,1-Math.exp(-dt*10))
  const close=still?0:Math.max(.88*recognition*smooth(1-Math.abs(s-3.33)*7.2),smooth(1-Math.abs(clock%6.6-5.96)*6),j===CONTACT?smooth(1-Math.abs(departure-5.38)*3.1):0)
- const values={dolly:lag,warmth:memory.warmth,nap:memory.doze,heart:memory.heartBeat,joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===WASH?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-.99*Math.max(close,j===0&&!still?gate(.32,.89,startle):0)}
+ const values={dolly:lag,warmth:Math.max(memory.warmth,crossingBridge?.warm??0),nap:memory.doze,heart:memory.heartBeat,joy:memory.joy,curiosity:memory.weight*.74+(j===0&&active&&idle<1?.25:0),time:clock,sea,water,mind,reach,hit:0,impact:10,phase:firstAct?(h-1.739)*6+Math.min(6,swellTime):10,age:still?10:age,pulse:contact,gravity:lab?+controls[0].value:1,returnLight:j>=4||returning?1:0,awake:(j===WASH?1-gate(-.46,-.3,washProgress):1)*notice*(1-smooth((water-.43)/.25))*gate(.006,.028,U.size.value),blink:1-.99*Math.max(close,j===0&&!still?gate(.32,.89,startle):0)}
  for(const k in values)U[k].value=values[k]
  oceanMesh.visible=sea>.005&&U.dive.value<.48
  train.visible=U.wind.value>.1&&water<.2
  points.visible=water<1&&U.size.value>.003&&(j!==WASH||workshop>-.9)
  geo.setDrawRange(0,h>.05&&h<1.9?count:lab?+controls[2].value:quality===1?33000:count)
  // Hold the background during the bridge shot once the companion has faded.
- if(j!==VZN||bridgeVideo.paused||points.visible||entering||film.width!==canvas.width||film.height!==canvas.height)drawScene()
+ if(j!==VZN||bridgeVideo.paused||points.visible||!fieldEmpty||entering||film.width!==canvas.width||film.height!==canvas.height)drawScene()
  floatDust(dt,still?0:focus?1:j===1?.5:j===4?.45:0,active&&focus)
  if(ocean&&!still&&sea>0&&uncover<1)oceanDust(ink,clock,U.dive.value,U.dive.value,pointer,age,sea*(1-uncover))
  if(j===4){
@@ -1207,6 +1221,7 @@ function frame(now:number){
   if(memoryAlpha>0)memory.draw(ink,clock,memoryAlpha)
   ink.restore()
  }else memory.draw(ink,clock)
+ crossingBridge?.paint(ink,center,U.size.value,!gl)
  if(j===CONTACT&&!still&&farewell<3.57)memory.gift(ink,hand,farewell)
  if(explicit&&s>8)explicit=false
 }

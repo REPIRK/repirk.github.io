@@ -35,14 +35,14 @@ function normalize(raw:Sample[]){
  return raw.map(p=>({x:(p.x-l-.5*w)/s,y:(p.y-top-.5*h)/s,t:p.t,lift:p.lift}))
 }
 function place(p:Point,o:Point,s:number){return V(o.x+p.x*s,o.y+p.y*s)}
-function light(c:Ink,p:Point,r:number,blue=false){
+export function light(c:Ink,p:Point,r:number,blue=false){
  const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,r)
  g.addColorStop(0,'#fffde8');g.addColorStop(.08,blue?'#bcfaff':'#ffdda6')
  g.addColorStop(.24,blue?'#73ccff80':'#ffb74891')
  g.addColorStop(.51,blue?'#2979db31':'#fd721627');g.addColorStop(1,'#fb940000')
  c.fillStyle=g;c.fillRect(p.x-r,p.y-r,2*r,2*r)
 }
-function gem(c:Ink,p:Point,r:number,cool:boolean){
+export function gem(c:Ink,p:Point,r:number,cool:boolean){
  light(c,p,r*3,cool)
  c.fillStyle=cool?'#d9f9ff':'#fff2cb'
  c.beginPath()
@@ -505,6 +505,10 @@ export class Memory{
  offset(){
   const a=this.still?1:gate(.15,1.16,this.t)
   return {x:mobile()?0:.055*a,y:(mobile()?.075:.145)*a}
+ }
+ bridgeTrace(c:Ink,t:number,at:Point,span:number,absorb:number){
+  if(absorb>=1)return
+  paint(c,this.trail.length?this.trail:star,1,at,span,t,false,0,absorb,at)
  }
  gift(c:Ink,hand:Point,time:number){
   if(time<.6)return
