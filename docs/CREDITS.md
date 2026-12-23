@@ -9,3 +9,7 @@
 # Interface
 
 The Quire workspace preview is a screenshot from the team's official project page at https://thequire.app/ (https://thequire.app/_astro/hero-en-dark.BY88_7tM_Z1lD2M2.webp). The image belongs to The Quire team.
+
+# Portfolio captures
+
+Watershed 1.1 and Passage are in-engine captures from ArkForge. The film includes the original score and water mix. The wooden boat and coastal environment are demonstration scenery outside the plugin. The barrel test is an earlier silent recording. The Asya portrait is a still from the project's short Shantazh. The other project portraits come from the owner's VZN and Car Wash Crew footage.

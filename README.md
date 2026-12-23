@@ -6,8 +6,10 @@ Open the exported dist/Portfolio.html directly in a recent browser with WebGL 2 
 
 ## Development
 
-Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a static multi-file Vite build in dist, and the self-contained dist/Portfolio.html. The separate file is large because it carries all three videos. Serve dist/index.html over HTTP for normal web use. No credentials or back end required. Run `npm run pages` to rebuild the generated docs directory for GitHub Pages. The web build loads the recordings as individual files.
+Run npm ci and npm run dev with Node 22. Run npm run build for the type check, a static multi-file Vite build in dist, and the self-contained dist/Portfolio.html. The separate file is large because it carries all five videos. Serve dist/index.html over HTTP for normal web use. No credentials or back end required. Run `npm run pages` to rebuild the generated docs directory for GitHub Pages. The web build loads the recordings as individual files.
 
+- atlas.ts and atlas.css lay out four featured projects and six custom constellations. The background follows the project positions. The canvas repaints only when the index opens with a new layout. The links work without WebGL.
+- watershed.ts and watershed.css handle the day and night preview, the chapter player and the separate barrel experiment.
 - main.ts controls the creature, waves, interaction, scene changes, local preferences and memory study.
 - passage.ts projects the flight path, steers the creature and samples the typeface. silk.ts morphs the point field, and wake.ts draws translucent trails.
 - gallery.ts renders the WebGL workshop. Select any sculpture to open the demo. The browser studies are illustrative and do not execute Unreal Engine or The Quire.
@@ -35,7 +37,7 @@ The first encounter uses a turn, a blink and a passing wind layer that follows t
 
 ## Motion and navigation
 
-Short wheel movements let the opening gesture finish. The signature and reflection settle before the next scene. A forward scroll from the ocean to the reel leaves time for the underwater close-up and the pullback. The camera eases through the middle of that shot while the audio bed drops. Scrolling beyond the reel, focusing the controls, choosing Reel in Index or requesting reduced motion bypasses the delay. The page never captures the scroll wheel.
+Short wheel movements let the opening gesture finish. The signature and reflection settle before the next scene. A forward scroll from the ocean to the reel leaves time for the underwater close-up and the pullback. The camera eases through the middle of that shot while the audio bed drops. Scrolling beyond the reel, focusing the controls, choosing Watershed in Index or requesting reduced motion bypasses the delay. The page never captures the scroll wheel.
 
 The workshop current and models react to the same project focus. The echo puzzle keeps its camera plane fixed for pointer accuracy. At the end of the visit the companion passes a light to the contact block, looks back, then retreats. Move again after it leaves to bring it back. The contact shortcut reveals the links immediately.
 
@@ -45,7 +47,7 @@ The light keeps up to 512 samples, simplifying long paths. You have eight second
 
 ## Media
 
-Watershed is a silent edit from the developer's UE5 trailer v7. VZN is a 50-second in-engine film. The bridge command was added during editing. The 16 lights were placed via MCP, and an automated playtest checked the crossing separately. Car Wash Crew is an edit of the ArkForge Steam gameplay trailer (app 5585990). These clips and the PDF belong to the portfolio owner. Project pages are linked directly in the HTML. Three.js is MIT licensed. The generated standalone build includes its license.
+Watershed 1.1 uses a silent 14-second crossing cut from the original HelmB and BeaconB Unreal captures and a 40-second trailer with sound. Select Daylight or Nightfall to jump to a view. A paused preview stays paused. The trailer opens from Watch film or from a study under How it works. It respects the site mute preference and pauses the ambient score. The separate silent barrel experiment there uses the original footage at 9.35–19.15 s from v7. The featured Asya illustration comes from the owner's short Shantazh. VZN is a 50-second in-engine film. The bridge command was added during editing. The 16 lights were placed via MCP, and an automated playtest checked the crossing separately. Car Wash Crew is an edit of the ArkForge Steam gameplay trailer (app 5585990). These clips and the PDF belong to the portfolio owner. Project pages are linked directly in the HTML. Three.js is MIT licensed. The generated standalone build includes its license.
 
 ## Checks
 

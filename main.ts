@@ -293,6 +293,8 @@ float alpha=awake*(.61*bloom+1.-smoothstep(.68,1.24,d));
 gl_FragColor=vec4(mix(vec3(1.,.62,.32),vec3(1.,.975,.87),1.-smoothstep(.8,1.6,d)),alpha);}
 `,2)
 import {mountGallery} from './gallery'
+import {mountAtlas} from './atlas'
+import {mountWater} from './watershed'
 import {touch,setupSound,landscape,drift,approach} from './sound'
 const $=<E extends HTMLElement=HTMLElement>(s:string)=>document.querySelector<E>(s)!
 const memory=new Memory()
@@ -308,10 +310,12 @@ function recall(lit=false){
 recall()
 setupSound($<HTMLButtonElement>('#sound'))
 const catalog=$<HTMLDialogElement>('#links')
+const renderMap=mountAtlas(catalog)
 function menu(open:boolean){
  if(open===catalog.open)return
- if(open){catalog.hidden=false;catalog.showModal();catalog.scrollTop=0}
+ if(open){catalog.hidden=false;catalog.showModal();catalog.scrollTop=0;renderMap()}
  else {catalog.close();catalog.hidden=true}
+ syncMedia()
  $('#menu').setAttribute('aria-expanded',String(open));$('#menu b').textContent=open?'−':'+'
 }
 $('#quickCV').onclick=()=>$('#about a[download]').click()
@@ -351,11 +355,10 @@ $('#copy').onclick=async()=>{
  setTimeout(()=>$('#copy').textContent='Copy email',2300)
 }
 const notes={
-water:['Watershed','A hole near the bottom of a full barrel sends water much farther than the same hole near the surface. The important quantity is the height of water above the opening.','I use the changing water level to drive the jet. The escaping volume can enter another container or interact with fire. That links an effect you can see to a quantity the game can use.'],
 asya:['One conversation','I originally planned separate steps for text, images and memory. Now a single model call produces both the reply and a decision about what to remember. A fallback handles outages.','Asya runs on Azure using Python, aiogram and SQLite. She supports Russian and English. The light in this scene replays a brief trail from first contact, if you left one. It stays on this device and sends nothing to the bot.'],
 vzn:['Light the bridge','I connected AI agents to VZN through the Model Context Protocol (MCP). An agent can inspect the scene, place objects and see the result while the game runs.','In this recording, the agent placed 16 lights along the bridge. I added the prompt in the edit. A separate automated playtest checked that the player could cross.','I also use VZN to build Car Wash Crew, a co-op game for up to four players.'],
 wash:['One shift','The ticket tells the crew what needs doing. One person can tackle the mud while another applies foam or handles the next order. Working alone means planning that same sequence yourself.','I’m developing the game solo in VZN. Earnings go into equipment and additional wash bays, giving the crew more ways to divide the work. The game supports online and LAN co-op.']}
-document.querySelectorAll<HTMLElement>('[data-note]').forEach(el=>el.onclick=()=>{
+document.querySelectorAll<HTMLElement>('[data-note]:not([data-note="water"])').forEach(el=>el.onclick=()=>{
  const [title,...parts]=notes[el.dataset.note as keyof typeof notes]
  $('#notes div').innerHTML='<h3>'+title+'</h3>'+parts.map(x=>'<p>'+x+'</p>').join('')
  if(el.dataset.note==='asya')conversation()
@@ -388,31 +391,12 @@ function conversation(){
  }
  next()
 }
-cinemaCues()
-function cinemaCues(){
- document.querySelectorAll<HTMLButtonElement>('.shot').forEach(btn=>btn.onclick=()=>{movie.currentTime=Number(btn.dataset.time);movie.play().catch(()=>{})})
-}
 const conserveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
 const bridge=mountVzn(conserveData,memory)
 const bridgeVideo=$<HTMLVideoElement>('#vzn video')
 const vids=Array.from(document.querySelectorAll<HTMLVideoElement>('#reel video, #wash video'))
-const movie=vids[0],cinema=$<HTMLDialogElement>('#cinema'),frameBox=$('#reel .frame')
-const resumeFilm=$('#pauseReel')
-function labelFilm(){resumeFilm.textContent=movie.paused?'Play ▷':'Pause Ⅱ'}
-resumeFilm.onclick=()=>movie.paused?movie.play().catch(()=>{}):movie.pause()
-movie.addEventListener('play',labelFilm);movie.addEventListener('pause',labelFilm)
-labelFilm()
-function openReel(at:number){
- cinema.showModal();$('#cinema div').append(movie);movie.controls=true
- movie.currentTime=at;movie.play().catch(()=>{})
-}
-$('#watch').onclick=()=>openReel(0)
-$('#barrel').onclick=()=>openReel(Number($<HTMLButtonElement>('#barrelCue').dataset.time))
-cinema.onclose=()=>{
- // An earlier close event may arrive after the visitor has reopened the reel.
- if(cinema.open)return
- frameBox.append(movie);movie.controls=false;syncReel()
-}
+const movie=vids[0],cinema=$<HTMLDialogElement>('#cinema')
+mountWater(movie,cinema,syncMedia)
 $('#credits').onclick=()=>{
  $('#notes div').innerHTML=`<h3>Sound</h3><p><a href="https://freesound.org/people/Luftrum/sounds/48412/">oceanwavescrushing.wav ↗</a> by Luftrum, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Edited by Porrumentzio for Blanket, excerpted, looped and mixed here.</p><p>Birds by kvgarlic, wind by felix.blume and stream by gluckose via <a href="https://github.com/rafaelmardojai/blanket/blob/master/SOUNDS_LICENSING.md">Blanket ↗</a>. Kawai piano from the <a href="https://github.com/sgossner/VCSL">Versilian Community Sample Library ↗</a>. CC0.</p>`
  $<HTMLDialogElement>('#notes').showModal()
@@ -421,7 +405,7 @@ $('#drafts pre').textContent=passageVertex.trim().split('\n').slice(2,12).join('
 const paused=new WeakSet<HTMLVideoElement>()
 let movieInView=false,washInView=false,reelReady=false
 function playback(v:HTMLVideoElement,on:boolean){
- on=on&&!document.hidden
+ on=on&&!document.hidden&&!catalog.open&&!cinema.open
  const active=on?'yes':'no'
  if(v.dataset.active===active)return
  v.dataset.active=active
@@ -431,7 +415,7 @@ function playback(v:HTMLVideoElement,on:boolean){
  })
 }
 function syncReel(){
- playback(movie,cinema.open||(movieInView&&reelReady))
+ playback(movie,movieInView&&reelReady)
 }
 vids.forEach(v=>{
  v.addEventListener('pause',()=>{if(v.dataset.active==='yes'&&!document.hidden)paused.add(v)})
@@ -839,7 +823,7 @@ function frame(now:number){
  if(elapsed<.006)return
  const dt=Math.min(.1,elapsed);last=now
  // The film covers the entire viewport. Leave the WebGL scene on its last frame.
- if(bridge.dialog.open)return
+ if(bridge.dialog.open||cinema.open||catalog.open)return
  // A series of slow frames matters more than isolated hitches over a long visit.
  if(quality===0&&elapsed<.24&&!document.hidden)slow=Math.max(0,slow+(elapsed>.042?1:-.56))
  if(quality===0&&slow>=95){quality=1;$('#quality').textContent='Quality · Low';resize()}

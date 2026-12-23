@@ -1,16 +1,5 @@
-#credits,#remember,.jump,#cinema .shot{font:11px/1.6 Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
-#credits{display:block;margin-top:25px;color:#b2c9d9}#notes a{text-decoration:underline;text-underline-offset:4px}
-#reel{overflow:clip;justify-content:flex-end;background:none;padding:9vh 6vw}
-#reel .frame{position:absolute;width:72%;left:0;top:0;height:100%;mask-image:radial-gradient(ellipse 66% 56% at 36% 48%,black 41%,#000b 67%,transparent 97%)}
-#reel .frame video{width:100%;height:100%;object-fit:cover;object-position:48% 50%;filter:saturate(.85) contrast(1.08)}
-@media(min-width:761px){
- #reel .frame video{mask-image:linear-gradient(transparent,black 10% 86%,transparent)}
-}
-#reel .copy{width:37%;position:relative;z-index:1;text-shadow:0 2px 18px #000}
-#reel h3{font-size:min(5.65vw,10vh);line-height:1.05}#reel .line{font-size:14px;margin-right:17px}
-#cinema{padding:0;width:min(94vw,146svh);overflow:visible;background:#000;border:none}
-#cinema form{position:absolute;right:0;top:-48px}#cinema form button{width:42px;height:42px;font-size:28px}
-#cinema .shot{padding:12px;color:#e4f1ff}#cinema div{text-align:center}
+#remember,.jump{font:11px/1.6 Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+#notes a{text-decoration:underline;text-underline-offset:4px}
 #asya{min-height:100svh}
 #asya h2{margin-top:.08em}#asya .copy{width:42%}
 .memory{width:48%;right:3.3%;top:69%}.memory q{font-size:clamp(23px,2.45vw,44px)}
@@ -34,11 +23,8 @@
 #contact{padding-bottom:11svh}#lastStar{margin-bottom:16px}#lastStar.spark{animation:farewell 2.3s}
 @keyframes farewell{23%{background:#fff2da;box-shadow:0 0 12px 7px #ffdda3,0 0 78px 35px #ffb16778}}
 @media(max-width:760px){
- #reel{padding:44svh 7vw 7svh;align-items:center}
- #reel .frame{top:4%;width:100%;height:43svh;mask-image:linear-gradient(transparent,black 18% 65%,transparent)}
- #reel .frame video{object-position:49% 50%}
- #reel .copy,#asya .copy{width:100%}#reel h3{font-size:12.2vw}#reel .line{font-size:13px}
- #reel p,#asya p,#about p{font-size:15px}
+ #asya .copy{width:100%}
+ #asya p,#about p{font-size:15px}
  #asya{padding-top:55svh;align-items:center}
 
  .memory{width:96%;right:2%;top:39svh}.memory q{font-size:23px;margin-bottom:5px}
@@ -51,7 +37,7 @@
 }
 @media(max-height:525px) and (orientation:landscape){
  #contact{padding-bottom:7vh}.bye{font-size:27px}#contact .social{gap:5px 18px}
- #about,#reel,#asya{padding-block:16vh}
+ #about,#asya{padding-block:16vh}
 }
 
 #more{height:100svh;min-height:580px;isolation:isolate;overflow:clip}
@@ -89,12 +75,9 @@
 #notes .chat p{font-size:16px;margin:12px auto;color:#f9d39f}
 #notes .chat p:first-child,#notes .chat p:nth-child(3){text-align:right;color:#d7e8fb}
 #notes details{margin-top:28px;color:#abc6e6;font-size:14px}#notes summary{cursor:pointer}
-#cinema{width:min(94vw,139svh)}
-#cinema .shot{font-size:10px}
-#cinema .shot:hover{color:#ffd492}
-@media(max-width:760px){#cinema .shot{padding:9px 5px;font-size:9px}#rinse{padding:8px 10px}}
+@media(max-width:760px){#rinse{padding:8px 10px}}
 
-#cinema .shot,#notes .chat button{float:none}
+#notes .chat button{float:none}
 #notes .chat button{display:block;line-height:1.46}
 #more.static-lab .afg-btn{padding-top:0;justify-content:center}
 #more .painting:focus-visible{outline:none}#more .painting:focus-visible:focus-within{box-shadow:inset 0 -1px 0 #9cbbda40}
@@ -102,8 +85,6 @@
 
 #rewash{position:absolute;top:16%;left:7%;padding:12px 17px;z-index:4;font:11px/1.55 Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;background:#011425b8;border-radius:30px}
 #foam{touch-action:pan-y}
-#cinema div:last-child{display:flex;justify-content:center}
-#cinema .shot{min-height:40px}
 @media(max-width:760px){#rewash{top:12svh;left:4%;padding:8px 10px;font-size:9px}}
 
 #keep,#freeze{font:11px/1.55 Consolas,monospace;text-transform:uppercase;letter-spacing:.13em;color:#ffdead;padding:10px}
@@ -131,24 +112,7 @@
 @media(max-width:760px){#sparkTarget{left:50%;top:49%}}
 /* Quick access to the work, with an independent reading order on phones. */
 body:has(dialog[open]){overflow:hidden}
-#links{inset:0;margin:auto;width:min(1130px,95vw);height:min(810px,94svh);max-width:100%;max-height:100%;padding:0;color:#eef7ff;background:radial-gradient(ellipse at 12% 68%,#12304a66,transparent 56%),#030b14f7;overflow:auto;overscroll-behavior:contain}
-#links::backdrop,#desk::backdrop{background:#01040bd1;backdrop-filter:blur(8px)}
-.folio{display:grid;grid-template-columns:36% 1fr;gap:4%;padding:5.5vh 5%;min-height:100%;position:relative}
-.mast{display:flex;flex-direction:column}
-#links h2{font:400 clamp(44px,5.7vw,79px)/1.03 Bodoni,Georgia;letter-spacing:-.06em;margin:20px 0 5vh;max-width:4em}
-#links small,#links .direct,.prefs button,#links em{font:11px/1.45 Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;color:#9ebcd6}
-#links .shortcuts{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-#links .shortcuts :is(a,button){font:15px/1.5 Manrope,Arial;color:#caddea;padding:0}
-#links .prefs{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding-top:24px}
-#links .prefs button{margin:0;padding:4px 0;float:none}
-#links .dismiss{position:absolute;right:1.3%;top:1%;font:30px/1 Arial;width:42px;height:42px;float:none}
-.shelf{display:grid;grid-template-rows:repeat(10,minmax(55px,1fr))}
-.entry{display:flex;align-items:center;border-bottom:1px solid #adc9e226;gap:6px}
-#links .project{display:flex;align-items:center;flex:1;gap:clamp(12px,2vw,34px);font:400 clamp(21px,2.25vw,33px)/1.06 Bodoni,Georgia;letter-spacing:-.035em;padding:5px 0;transition:color .25s,transform .25s}
-#links em{display:block;margin-top:4px;font-size:10px}
-#links .direct{padding:13px 0 13px 10px;color:#f2cf99}
-#links .project:hover{transform:translateX(5px);color:#ffdaac}
-#links a:hover,.prefs button:hover{color:white}
+#desk::backdrop{background:#01040bd1;backdrop-filter:blur(8px)}
 #more .preview{margin-left:18px}
 #desk{padding:0;width:min(1240px,95vw);max-width:96vw;max-height:92svh;overflow:auto;background:#070f1b;color:white}
 #desk .magnify{display:block;float:none;width:100%;padding:0;cursor:zoom-in}
@@ -158,15 +122,6 @@ body:has(dialog[open]){overflow:hidden}
 #desk footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:14px 18px;font:13px/1.4 Manrope,Arial}
 #desk footer a{color:#f5c789}
 @media(max-width:760px){
- #links{height:100svh;width:100vw}
- .folio{display:flex;flex-direction:column;gap:14px;padding:4svh 6vw 9svh}
- #links h2{max-width:none;font-size:42px;margin:10px 0 16px}
- #links .shortcuts{flex-direction:row;flex-wrap:wrap;gap:6px 12px}
- #links .shortcuts :is(a,button){font-size:12px}
- #links .prefs{position:absolute;bottom:2svh;padding:0}
- #links .prefs button,#links .direct,#links small{font-size:10px}
- #links em{font-size:9px}
- .shelf{grid-template-rows:repeat(10,minmax(53px,7.1svh))}
  #more .preview{font-size:13px;margin-left:12px}
 }
 #more .rooms{margin-left:12px;font-size:14px}
@@ -216,12 +171,11 @@ header::after{content:"";position:absolute;inset:0 0 -17px;z-index:-1;pointer-ev
  .keys{bottom:2%}
 }
 
-#reel .copy .line,#asya .copy .line,#remember,#contact .social>*{display:inline-flex;align-items:center;min-height:40px}
+#asya .copy .line,#remember,#contact .social>*{display:inline-flex;align-items:center;min-height:40px}
 #remember{display:flex;justify-content:center}
 #remember[hidden]{display:none}
-#barrel{color:#ffdcab}
 @media(pointer:coarse){
- #reel .copy .line,#asya .copy .line,#remember,#contact .social>*{min-height:44px}
+ #asya .copy .line,#remember,#contact .social>*{min-height:44px}
 }
 
 #sparkTarget span{position:absolute;top:91%;left:50%;transform:translateX(-50%);white-space:nowrap;
@@ -230,12 +184,7 @@ header::after{content:"";position:absolute;inset:0 0 -17px;z-index:-1;pointer-ev
 #sparkTarget.prompt span{opacity:1;transition-duration:.65s}
 #home:has(#sparkTarget:not([hidden])) .bottom a:not(:focus-visible):not(:hover){opacity:.58}
 .bottom a{transition:opacity .45s}
-@media(max-height:720px) and (max-width:760px){
- #reel .frame{height:35svh;top:1%}
- #reel{padding-block:36svh 5svh}
- #reel .copy p{font-size:14px;line-height:1.45;margin-block:12px}
- #reel h3{font-size:10.4vw}
-}
+
 
 @media(prefers-reduced-motion:no-preference){
  .cinema #intro{min-height:68svh}
